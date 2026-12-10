@@ -1,0 +1,2063 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Receitas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=DM+Serif+Display&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #faf6ee;
+        --surface: #ffffff;
+        --surface-2: #f3ecdc;
+        --ink: #28211a;
+        --muted: #6f6151;
+        --line: #e3d7c3;
+        --accent: #b23c17;
+        --accent-strong: #93300f;
+        --accent-soft: #fbe9df;
+        --green: #2e7d46;
+        --green-soft: #e2f0e4;
+        --amber-bg: #fdf3d7;
+        --amber-ink: #6d5410;
+        --amber-line: #e8d189;
+        --red-bg: #fdeceb;
+        --red-ink: #8c2318;
+        --red-line: #efb3ab;
+        --shadow: 0 2px 10px rgba(60, 40, 15, .10), 0 10px 28px rgba(60, 40, 15, .08);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #171310;
+          --surface: #231d17;
+          --surface-2: #2c241b;
+          --ink: #f4ecdd;
+          --muted: #bfae97;
+          --line: #3d3325;
+          --accent: #f0834f;
+          --accent-strong: #ffa071;
+          --accent-soft: #3d2417;
+          --green: #7cc78f;
+          --green-soft: #1e3324;
+          --amber-bg: #38300f;
+          --amber-ink: #ecd28a;
+          --amber-line: #6b5c1e;
+          --red-bg: #3a1a14;
+          --red-ink: #f0a294;
+          --red-line: #6e2f24;
+          --shadow: 0 2px 10px rgba(0,0,0,.4), 0 10px 28px rgba(0,0,0,.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0; background: var(--bg); color: var(--ink);
+        font-family: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 17px; line-height: 1.55;
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]), textarea { min-height: 2.75rem; }
+      button { font: inherit; cursor: pointer; }
+      img { display: block; max-width: 100%; }
+      :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 0 16px 132px; }
+
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
+        padding: 10px 16px; font-weight: 700; text-decoration: none; font-size: 1rem;
+      }
+      .btn svg { width: 19px; height: 19px; flex: none; }
+      .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+      @media (prefers-color-scheme: dark) { .btn.primary { color: #1c130c; } }
+      .btn.small { padding: 6px 12px; min-height: 2.25rem; font-size: .92rem; }
+      .btn:disabled { opacity: .45; cursor: default; }
+      .btn.danger { color: var(--red-ink); border-color: var(--red-line); }
+
+      /* ---------- cabeçalho fino ---------- */
+      .topbar {
+        position: sticky; top: 0; z-index: 30;
+        display: flex; align-items: center; gap: 8px;
+        background: var(--bg); padding: 10px 0; border-bottom: 1px solid var(--line);
+      }
+      .brand { font-family: "DM Serif Display", Georgia, serif; font-size: 1.4rem; line-height: 1; }
+      .top-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+      #accountBar { display: flex; align-items: center; gap: 8px; font-size: .92rem; min-width: 0; }
+      .avatar {
+        width: 34px; height: 34px; border-radius: 50%; flex: none;
+        background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center;
+        font-weight: 700; font-size: 1rem;
+      }
+      @media (prefers-color-scheme: dark) { .avatar { color: #1c130c; } }
+      .who-email { color: var(--muted); max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      @media (max-width: 560px) { .who-email { display: none; } }
+      .help-btn {
+        width: 38px; height: 38px; min-height: 38px; flex: none; border-radius: 50%;
+        border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
+        font-weight: 700; font-size: 1.05rem; line-height: 1;
+      }
+      #helpOverlay {
+        position: fixed; inset: 0; z-index: 80; display: none;
+        align-items: flex-start; justify-content: center; overflow-y: auto;
+        background: rgba(20, 12, 5, .55); padding: 24px 14px;
+      }
+      #helpOverlay.on { display: flex; }
+      .help-card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 20px 18px; width: 100%; max-width: 440px; margin: auto 0;
+      }
+      .help-card h2 { font-family: "DM Serif Display", Georgia, serif; font-weight: 400; font-size: 1.5rem; margin: 0 0 8px; }
+      .help-card ul { margin: 0 0 16px; padding-left: 20px; }
+      .help-card li { margin: 6px 0; }
+      .loginbox {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 16px; margin-top: 12px; max-width: 440px;
+      }
+      .loginbox h2 { font-family: "DM Serif Display", Georgia, serif; font-weight: 400; font-size: 1.4rem; margin: 0 0 4px; }
+      .loginbox p { color: var(--muted); margin: 0 0 12px; font-size: .95rem; }
+      .linklike {
+        background: none; border: none; padding: 6px 4px; min-height: 2.25rem;
+        color: var(--accent-strong); font-weight: 700; text-decoration: underline; text-underline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) { .linklike { color: var(--accent); } }
+      .login-msg {
+        background: var(--green-soft); color: var(--green); border-radius: 10px;
+        padding: 11px 13px; margin-top: 12px; font-size: .95rem;
+      }
+      .login-msg.error { background: var(--red-bg); color: var(--red-ink); }
+
+      /* ---------- modal: definir senha (convite / recuperação) ---------- */
+      #passwordOverlay {
+        position: fixed; inset: 0; z-index: 80; display: none;
+        align-items: flex-start; justify-content: center; overflow-y: auto;
+        background: rgba(20, 12, 5, .55); padding: 24px 14px;
+      }
+      #passwordOverlay.on { display: flex; }
+      .pw-card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 20px 18px; width: 100%; max-width: 440px; margin: auto 0;
+      }
+      .pw-card h2 { font-family: "DM Serif Display", Georgia, serif; font-weight: 400; font-size: 1.55rem; margin: 0 0 6px; }
+      .pw-card > p { color: var(--muted); margin: 0 0 14px; font-size: .97rem; }
+      .pw-ok {
+        background: var(--green-soft); color: var(--green); border-radius: 10px;
+        padding: 11px 13px; margin-bottom: 14px; font-size: .97rem; display: none;
+      }
+      .pw-ok.on { display: block; }
+
+      .banner {
+        border-radius: 12px; padding: 13px 16px; margin-top: 14px; font-size: .98rem;
+        background: var(--amber-bg); border: 1px solid var(--amber-line); color: var(--amber-ink);
+      }
+      .banner.error { background: var(--red-bg); border-color: var(--red-line); color: var(--red-ink); }
+      .banner strong { display: block; margin-bottom: 2px; }
+      .banner code { font-size: .88em; word-break: break-all; }
+
+      /* ---------- topo / busca ---------- */
+      .page-title { font-family: "DM Serif Display", Georgia, serif; font-weight: 400; font-size: clamp(1.5rem, 5.5vw, 1.9rem); line-height: 1.15; margin: 20px 0 2px; }
+      .toolbar { padding: 12px 0 4px; }
+      .searchbox { position: relative; }
+      .searchbox svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; color: var(--muted); pointer-events: none; }
+      .searchbox input {
+        width: 100%; padding: 15px 16px 15px 46px; font: inherit; font-size: 1.12rem;
+        color: var(--ink); background: var(--surface); border: 1.5px solid var(--line); border-radius: 999px;
+        box-shadow: var(--shadow);
+      }
+      .searchbox input:focus { outline: 3px solid var(--accent-soft); border-color: var(--accent); }
+      .chips {
+        display: flex; flex-wrap: nowrap; gap: 8px; align-items: center;
+        margin: 12px -16px 0; padding: 2px 16px 6px; overflow-x: auto;
+        scrollbar-width: none; -webkit-overflow-scrolling: touch;
+      }
+      .chips::-webkit-scrollbar { display: none; }
+      .chips .sep { flex: none; width: 1px; align-self: stretch; background: var(--line); margin: 2px 2px; }
+      .chip {
+        flex: none; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
+        border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: .95rem; min-height: 2.5rem;
+      }
+      .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+      @media (prefers-color-scheme: dark) { .chip[aria-pressed="true"] { color: #1c130c; } }
+      .count { color: var(--muted); font-size: .95rem; margin: 14px 2px 10px; }
+
+      /* ---------- cartões ---------- */
+      .grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+      @media (min-width: 620px) { .grid { grid-template-columns: 1fr 1fr; } }
+      @media (min-width: 980px) { .grid { grid-template-columns: 1fr 1fr 1fr; } }
+      .card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        overflow: hidden; box-shadow: var(--shadow); text-align: left; padding: 0; width: 100%;
+        display: flex; flex-direction: column; color: var(--ink);
+      }
+      .card:active { transform: scale(.99); }
+      .card .photo { aspect-ratio: 16/10; overflow: hidden; background: var(--surface-2); position: relative; }
+      .card .photo img { width: 100%; height: 100%; object-fit: cover; }
+      .card .photo .noimg {
+        position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+        color: var(--muted); font-family: "DM Serif Display", Georgia, serif; font-size: 1.3rem; padding: 16px; text-align: center;
+      }
+      .card .favmark { position: absolute; top: 8px; right: 10px; font-size: 1.35rem; color: #ffb02e; text-shadow: 0 1px 4px rgba(0,0,0,.45); }
+      .card .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+      .card h2 { font-family: "DM Serif Display", Georgia, serif; font-weight: 400; font-size: 1.45rem; line-height: 1.15; margin: 0; }
+      .tagrow { display: flex; flex-wrap: wrap; gap: 6px; }
+      .tag {
+        font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+        background: var(--accent-soft); color: var(--accent-strong); border-radius: 999px; padding: 3px 10px;
+      }
+      @media (prefers-color-scheme: dark) { .tag { color: var(--accent); } }
+      .tag.status { background: var(--surface-2); color: var(--muted); }
+      .tag.status.pendente { background: var(--amber-bg); color: var(--amber-ink); }
+      .tag.status.jafiz { background: var(--green-soft); color: var(--green); }
+      .meta { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); font-size: .92rem; margin-top: auto; }
+      .meta span { display: inline-flex; align-items: center; gap: 5px; }
+      .meta svg { width: 16px; height: 16px; flex: none; }
+      .empty { text-align: center; color: var(--muted); padding: 40px 16px; border: 1.5px dashed var(--line); border-radius: var(--radius); }
+
+      section.block { margin-top: 44px; }
+      section.block > h2 { font-family: "DM Serif Display", Georgia, serif; font-weight: 400; font-size: 1.8rem; margin: 0 0 6px; }
+      section.block > p.lead { color: var(--muted); margin: 0 0 16px; max-width: 42em; }
+
+      /* ---------- lista de compras ---------- */
+      #shopSection { display: none; }
+      #shopSection.on { display: block; }
+      .shop-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; }
+      .shop-card h3 { margin: 18px 0 6px; font-size: 1.05rem; }
+      .shop-card h3:first-child { margin-top: 0; }
+      .shop-card ul { margin: 0; padding-left: 20px; }
+      .shop-card li { margin: 3px 0; }
+      .row-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
+      /* ---------- formulário ---------- */
+      .form-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px 16px; }
+      details.acc { border: 1.5px solid var(--line); border-radius: 12px; padding: 2px 14px 12px; margin-bottom: 12px; background: var(--bg); }
+      details.acc > summary { font-weight: 700; font-size: 1.05rem; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 8px 0; list-style: none; }
+      details.acc > summary::-webkit-details-marker { display: none; }
+      details.acc > summary::after { content: "▾"; margin-left: auto; color: var(--muted); font-size: .95rem; }
+      details.acc:not([open]) > summary::after { content: "▸"; }
+      .mode-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+      .mode-tabs button { flex: 1; min-width: 150px; border: 1.5px solid var(--line); background: var(--surface-2); color: var(--ink); border-radius: 10px; padding: 10px; font-weight: 700; }
+      .mode-tabs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+      @media (prefers-color-scheme: dark) { .mode-tabs button[aria-pressed="true"] { color: #1c130c; } }
+      .field { margin-bottom: 14px; }
+      .field label, .field .flabel { display: block; font-weight: 700; margin-bottom: 5px; }
+      .field .hint { font-weight: 400; color: var(--muted); font-size: .9rem; }
+      .field input, .field select, .field textarea {
+        width: 100%; font: inherit; color: var(--ink); background: var(--bg);
+        border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px;
+      }
+      .field textarea { min-height: 96px; resize: vertical; }
+      .field input:focus, .field select:focus, .field textarea:focus { outline: 3px solid var(--accent-soft); border-color: var(--accent); }
+      .two { display: grid; grid-template-columns: 1fr; gap: 0 14px; }
+      @media (min-width: 620px) { .two { grid-template-columns: 1fr 1fr; } .three { grid-template-columns: 1fr 1fr 1fr; } }
+      .three { display: grid; grid-template-columns: 1fr; gap: 0 14px; }
+      .checkline { display: flex; align-items: center; gap: 10px; min-height: 48px; font-weight: 700; cursor: pointer; }
+      .checkline input { width: 24px; height: 24px; accent-color: var(--accent); }
+      .editor-box { border: 1.5px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 14px; background: var(--bg); }
+      .editor-box > .flabel { font-weight: 700; display: block; margin-bottom: 8px; }
+      .ing-section { border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 10px; background: var(--surface); }
+      .ing-section .sec-head { display: flex; gap: 8px; margin-bottom: 8px; }
+      .ing-section .sec-head input { flex: 1; font: inherit; font-weight: 700; color: var(--ink); background: var(--bg); border: 1.5px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+      .ing-row { display: grid; grid-template-columns: 74px 1fr; gap: 8px; margin-bottom: 8px; }
+      .ing-row input { font: inherit; color: var(--ink); background: var(--bg); border: 1.5px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%; min-height: 2.5rem; }
+      .ing-row .r2 { display: grid; grid-template-columns: 1fr auto; gap: 8px; grid-column: 1 / -1; }
+      @media (min-width: 620px) {
+        .ing-row { grid-template-columns: 84px 130px 1fr 130px auto; }
+        .ing-row .r2 { display: contents; }
+      }
+      .step-row { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; margin-bottom: 8px; align-items: start; }
+      .step-row .num {
+        width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #fff; flex: none;
+        display: flex; align-items: center; justify-content: center; font-weight: 700; margin-top: 6px;
+      }
+      @media (prefers-color-scheme: dark) { .step-row .num { color: #1c130c; } }
+      .step-row textarea { font: inherit; color: var(--ink); background: var(--surface); border: 1.5px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%; min-height: 64px; resize: vertical; }
+      .step-row .moves { display: flex; flex-direction: column; gap: 4px; }
+      .step-row .moves button, .icon-btn {
+        width: 40px; height: 40px; min-height: 40px; border-radius: 8px; border: 1.5px solid var(--line);
+        background: var(--surface); color: var(--ink); font-weight: 700; line-height: 1;
+      }
+      .form-error { background: var(--red-bg); border: 1px solid var(--red-line); color: var(--red-ink); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; display: none; }
+      .form-error.on { display: block; }
+
+      footer { margin-top: 52px; color: var(--muted); font-size: .92rem; border-top: 1px solid var(--line); padding-top: 16px; }
+
+      /* ---------- detalhe ---------- */
+      #detailOverlay { position: fixed; inset: 0; z-index: 50; background: var(--bg); overflow-y: auto; display: none; overscroll-behavior: contain; }
+      #detailOverlay.on { display: block; }
+      .detail-top {
+        position: sticky; top: 0; z-index: 5; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+        background: var(--bg); padding: 10px 16px; border-bottom: 1px solid var(--line);
+        max-width: 860px; margin: 0 auto;
+      }
+      .detail-top .spacer { flex: 1; }
+      .detail-inner { max-width: 860px; margin: 0 auto; padding: 0 16px 118px; }
+      .detail-hero { margin: 16px 0 0; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); background: var(--surface-2); }
+      .detail-hero img { width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+      .detail-hero .noimg { padding: 44px 16px; text-align: center; color: var(--muted); font-family: "DM Serif Display", Georgia, serif; font-size: 1.4rem; }
+      .detail-inner h2 { font-family: "DM Serif Display", Georgia, serif; font-weight: 400; font-size: clamp(1.9rem, 6vw, 2.6rem); line-height: 1.1; margin: 18px 0 8px; }
+      .detail-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+      .pill { background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: .92rem; }
+      .seg { display: flex; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 4px; gap: 4px; margin: 18px 0 8px; }
+      .seg button { flex: 1; border: none; background: transparent; border-radius: 999px; font-weight: 700; font-size: .98rem; padding: 9px 4px; color: var(--muted); min-height: 2.6rem; }
+      .seg button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 5px rgba(60,40,15,.18); }
+      .detail-bar {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 6;
+        background: var(--surface); border-top: 1px solid var(--line);
+        box-shadow: 0 -4px 18px rgba(60, 40, 15, .10);
+      }
+      .detail-bar-in { max-width: 860px; margin: 0 auto; display: flex; gap: 6px; align-items: stretch; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); }
+      .dbtn {
+        flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+        background: none; border: none; color: var(--ink); font-weight: 700; font-size: .78rem;
+        padding: 6px 2px; border-radius: 10px; text-decoration: none; min-height: 3.2rem;
+      }
+      .dbtn svg { width: 22px; height: 22px; flex: none; }
+      .dbtn.primary { background: var(--accent); color: #fff; border-radius: 12px; flex-direction: row; gap: 7px; font-size: .95rem; flex: 1.25; }
+      @media (prefers-color-scheme: dark) { .dbtn.primary { color: #1c130c; } }
+      .detail-inner h3 { font-family: "DM Serif Display", Georgia, serif; font-weight: 400; font-size: 1.5rem; margin: 30px 0 10px; }
+      .scaler { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 12px 0 4px; flex-wrap: wrap; }
+      .scaler .lbl { font-weight: 700; }
+      .scaler .ctl { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+      .scaler .ctl button { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface-2); font-size: 1.3rem; font-weight: 700; color: var(--ink); line-height: 1; }
+      .scaler .val { font-weight: 700; font-size: 1.1rem; min-width: 3.2em; text-align: center; }
+      .group-name { font-weight: 700; margin: 18px 0 6px; font-size: 1.05rem; }
+      ul.ing { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+      ul.ing li + li { border-top: 1px solid var(--line); }
+      ul.ing label { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; cursor: pointer; min-height: 48px; }
+      ul.ing input[type="checkbox"] { width: 24px; height: 24px; flex: none; margin-top: 1px; accent-color: var(--green); }
+      ul.ing .qty { font-weight: 700; white-space: nowrap; }
+      ul.ing .note { color: var(--muted); }
+      ul.ing .done { color: var(--muted); text-decoration: line-through; }
+      ol.steps { list-style: none; counter-reset: passo; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+      ol.steps li { counter-increment: passo; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px 14px 58px; position: relative; font-size: 1.04rem; }
+      ol.steps li::before {
+        content: counter(passo); position: absolute; left: 14px; top: 12px; width: 32px; height: 32px;
+        border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700;
+      }
+      @media (prefers-color-scheme: dark) { ol.steps li::before { color: #1c130c; } }
+      .tips { background: var(--green-soft); border-radius: 12px; padding: 6px 16px 10px; margin-top: 14px; }
+      .tips h4 { margin: 12px 0 6px; font-size: 1rem; }
+      .tips ul { margin: 0; padding-left: 20px; }
+      .tips li { margin: 4px 0; }
+      .warn { background: var(--amber-bg); border: 1px solid var(--amber-line); color: var(--amber-ink); border-radius: 12px; padding: 6px 16px 10px; margin-top: 14px; }
+      .warn h4 { margin: 12px 0 6px; font-size: 1rem; }
+      .warn ul { margin: 0; padding-left: 20px; }
+      .warn li { margin: 4px 0; }
+      .adapt { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 6px 16px 12px; margin-top: 14px; }
+      .adapt h4 { margin: 12px 0 6px; font-size: 1rem; }
+      .adapt p { margin: 4px 0; white-space: pre-wrap; }
+      .byline { color: var(--muted); font-size: .9rem; margin-top: 20px; }
+
+      /* ---------- modo cozinhar ---------- */
+      #cookOverlay { position: fixed; inset: 0; z-index: 60; background: var(--bg); display: none; flex-direction: column; }
+      #cookOverlay.on { display: flex; }
+      .cook-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+      .cook-head .t { font-weight: 700; flex: 1; }
+      .cook-body { flex: 1; overflow-y: auto; padding: 26px 20px; max-width: 720px; width: 100%; margin: 0 auto; }
+      .cook-group { color: var(--accent-strong); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; font-size: .85rem; }
+      @media (prefers-color-scheme: dark) { .cook-group { color: var(--accent); } }
+      .cook-step { font-size: clamp(1.45rem, 5.4vw, 2rem); line-height: 1.4; margin: 14px 0 0; }
+      .cook-progress { color: var(--muted); margin-top: 22px; }
+      .cook-bar { height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+      .cook-bar i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .25s; }
+      .cook-nav { display: flex; gap: 10px; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); max-width: 720px; width: 100%; margin: 0 auto; }
+      .cook-nav .btn { flex: 1; padding: 14px; font-size: 1.05rem; }
+
+      #toast {
+        position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%) translateY(20px);
+        background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 999px;
+        font-weight: 700; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 90;
+        max-width: calc(100vw - 32px); text-align: center; font-size: .97rem;
+      }
+      #toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+      /* ---------- barra inferior de ações ---------- */
+      .bottombar {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+        display: flex; gap: 4px; justify-content: center; align-items: stretch;
+        background: var(--surface); border-top: 1px solid var(--line);
+        box-shadow: 0 -4px 18px rgba(60, 40, 15, .10);
+        padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+      }
+      .bottombar button {
+        flex: 1; max-width: 170px; position: relative;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+        background: none; border: none; color: var(--ink); font-size: .78rem; font-weight: 700;
+        padding: 6px 4px; border-radius: 12px; min-height: 3.1rem;
+      }
+      .bottombar button svg { width: 22px; height: 22px; }
+      .bottombar button.add {
+        background: var(--accent); color: #fff; border-radius: 999px;
+        flex-direction: row; gap: 6px; font-size: .98rem; align-self: center; min-height: 2.9rem;
+      }
+      @media (prefers-color-scheme: dark) { .bottombar button.add { color: #1c130c; } }
+      .bottombar .badge {
+        position: absolute; top: 3px; left: calc(50% + 2px);
+        background: var(--accent); color: #fff; border-radius: 999px;
+        font-size: .68rem; font-weight: 700; padding: 1px 6px; line-height: 1.35;
+      }
+      @media (prefers-color-scheme: dark) { .bottombar .badge { color: #1c130c; } }
+      @media (min-width: 720px) {
+        .bottombar {
+          left: 50%; right: auto; transform: translateX(-50%); bottom: 16px;
+          border: 1px solid var(--line); border-radius: 999px; padding: 6px 10px;
+          box-shadow: var(--shadow);
+        }
+        .bottombar button { min-width: 92px; }
+      }
+
+      #printOverlay {
+        position: fixed; inset: 0; z-index: 70; background: #fff; color: #1c1a17;
+        overflow-y: auto; display: none;
+      }
+      #printOverlay.on { display: block; }
+      .print-topbar {
+        position: sticky; top: 0; background: #fff; border-bottom: 1px solid #ddd;
+        padding: 10px 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+      }
+      .print-topbar .hint { color: #555; font-size: .92rem; }
+      .print-content { max-width: 760px; margin: 0 auto; padding: 8px 20px 60px; }
+      .print-content h1 { font-family: "DM Serif Display", Georgia, serif; font-weight: 400; font-size: 2rem; margin: 14px 0 6px; }
+      .print-content h2 { font-family: "DM Serif Display", Georgia, serif; font-weight: 400; font-size: 1.4rem; margin: 22px 0 8px; }
+      .print-content h3 { font-size: 1.05rem; margin: 14px 0 4px; }
+      .print-content ul, .print-content ol { margin: 0; padding-left: 22px; }
+      .print-content li { margin: 4px 0; }
+      @media print {
+        body { background: #fff; }
+        #appRoot, #detailOverlay, #cookOverlay, #toast, #passwordOverlay, #helpOverlay, .bottombar, .print-topbar { display: none !important; }
+        #printOverlay { position: static; display: block; overflow: visible; }
+        .print-content { font-size: 12pt; }
+        .print-content h1 { font-size: 20pt; }
+        .print-content h2 { font-size: 14pt; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="appRoot">
+      <main class="wrap">
+        <header class="topbar">
+          <span class="brand">Receitas</span>
+          <span class="top-right">
+            <button type="button" class="help-btn" id="helpBtn" aria-label="Ajuda">?</button>
+            <span id="accountBar"></span>
+          </span>
+        </header>
+        <div id="loginBoxSlot"></div>
+        <div id="bannerSlot"></div>
+        <div id="importSlot"></div>
+
+        <h1 class="page-title">O que vamos cozinhar hoje?</h1>
+
+        <div class="toolbar">
+          <div class="searchbox">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <input id="searchInput" type="search" placeholder="Buscar por nome ou ingrediente…" aria-label="Buscar receitas por nome ou ingrediente" autocomplete="off" />
+          </div>
+          <div class="chips" id="filterChips" role="group" aria-label="Filtros"></div>
+        </div>
+
+        <p class="count" id="resultCount" aria-live="polite"></p>
+        <div class="grid" id="cardGrid"></div>
+        <div class="empty" id="emptyState" hidden>Nenhuma receita encontrada com esses filtros. Tente outra busca.</div>
+
+        <section class="block" id="shopSection" aria-label="Lista de compras">
+          <h2>Lista de compras</h2>
+          <p class="lead">Ingredientes das receitas marcadas, com as quantidades já ajustadas.</p>
+          <div class="shop-card" id="shopCard"></div>
+          <div class="row-actions">
+            <button class="btn primary" id="copyShopBtn" type="button">Copiar lista</button>
+            <button class="btn" id="clearShopBtn" type="button">Limpar lista</button>
+          </div>
+        </section>
+
+        <section class="block" id="editorSection" style="display:none" aria-label="Adicionar ou editar receita">
+          <h2 id="editorTitle">Adicionar receita</h2>
+          <p class="lead" id="editorLead"></p>
+          <div id="editorSlot"></div>
+        </section>
+
+        <footer>
+          Receitas transcritas dos vídeos de cada criador — o botão de vídeo em cada receita leva à fonte.
+        </footer>
+      </main>
+    </div>
+
+    <nav class="bottombar" aria-label="Ações principais">
+      <button type="button" id="bbSearch">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <span>Buscar</span>
+      </button>
+      <button type="button" id="bbShop">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.2 11.2a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.5-1.2L19.5 8H6"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="16.5" cy="20" r="1.3"/></svg>
+        <span>Compras</span>
+        <span class="badge" id="bbShopBadge" hidden></span>
+      </button>
+      <button type="button" class="add" id="bbAdd" hidden>+ Receita</button>
+    </nav>
+
+    <div id="helpOverlay" role="dialog" aria-modal="true" aria-label="Ajuda">
+      <div class="help-card">
+        <h2>Como usar</h2>
+        <ul>
+          <li><strong>Buscar:</strong> digite o nome da receita ou um ingrediente.</li>
+          <li><strong>Filtrar:</strong> use as etiquetas acima da lista (tipo, status, favoritas).</li>
+          <li><strong>Cozinhar:</strong> abra uma receita e toque em “Cozinhar” para ver um passo por vez.</li>
+          <li><strong>Compras:</strong> dentro da receita, toque em “Compras” para montar a lista.</li>
+          <li><strong>Adicionar e editar:</strong> entre com seu e-mail e senha (botão “Entrar”). Sem login, o site é só leitura.</li>
+          <li><strong>Novo vídeo?</strong> Com login, use “+ Receita” e cole o link — ele entra como pendente de análise.</li>
+        </ul>
+        <button type="button" class="btn primary" id="helpClose" style="width:100%">Entendi</button>
+      </div>
+    </div>
+
+    <div id="detailOverlay" role="dialog" aria-modal="true" aria-label="Detalhe da receita"></div>
+    <div id="cookOverlay" role="dialog" aria-modal="true" aria-label="Modo de cozinhar"></div>
+    <div id="printOverlay" role="dialog" aria-modal="true" aria-label="Versão para impressão"></div>
+    <div id="passwordOverlay" role="dialog" aria-modal="true" aria-label="Defina sua senha"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      "use strict";
+
+      /* =====================================================================
+         CONFIGURAÇÃO DO SUPABASE
+         Projeto conectado: as receitas são lidas e salvas na tabela
+         public.recipes do Supabase. A chave abaixo é a pública (publishable/
+         anon) — NUNCA coloque aqui a chave service_role/secret.
+         ===================================================================== */
+      var SUPABASE_URL = "https://yfhnhixhzgzadfwibrwj.supabase.co";
+      var SUPABASE_ANON_KEY = "sb_publishable_uJYIzufg2D-4A_cYVybhTg_vkhOl_-Y";
+
+      var CONFIGURED = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+
+      /* Tipo de link de autenticação na URL (convite ou recuperação de senha).
+         Lido ANTES de criar o cliente, porque o Supabase limpa o hash ao
+         consumir a sessão do link. */
+      var AUTH_LINK_TYPE = "";
+      var AUTH_LINK_ERROR = "";
+      try {
+        var hashParams = new URLSearchParams((window.location.hash || "").replace(/^#/, ""));
+        var queryParams = new URLSearchParams(window.location.search || "");
+        AUTH_LINK_TYPE = hashParams.get("type") || queryParams.get("type") || "";
+        AUTH_LINK_ERROR = hashParams.get("error_description") || queryParams.get("error_description") || "";
+      } catch (e) { /* URL sem parâmetros de autenticação */ }
+
+      var sb = null;
+      if (CONFIGURED && window.supabase) {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+          auth: { detectSessionInUrl: true }
+        });
+      }
+
+      /* ============ RECEITAS INICIAIS (seed, transcritas e conferidas dos vídeos) ============ */
+      var SEED = [
+        {
+          id: "seed-cones", title: "Cones crocantes de carne com queijo e molho de abacate",
+          source_url: "https://youtube.com/shorts/mbX52-nLHTE?is=B2f8JjgijU45dH2v", source_title: "Crispy Cheesy Beef Cones",
+          channel: "Ana Negoita", duration: "0:22", servings: "8 cones", prep_time: "", cook_time: "Fritura até dourar (tempo não informado)", total_time: "",
+          tags: ["Salgados"], status: "quero-fazer", favorite: false,
+          cover_url: "data:image/jpeg;base64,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", created_by: "",
+          groups: [
+            { name: "Cones", items: [
+              { q: 4, u: "", n: "tortilhas (wraps de trigo), cortadas ao meio" },
+              { q: 4, u: "", n: "fatias de queijo, cortadas ao meio", note: "tipo não informado" },
+              { q: 8, u: "colheres de sopa", n: "muçarela ralada" },
+              { q: null, u: "", n: "Azeite para fritar" }
+            ]},
+            { name: "Recheio de carne", items: [
+              { q: 400, u: "g", n: "carne moída" },
+              { q: 1, u: "", n: "cebola média bem picada" },
+              { q: 4, u: "", n: "dentes de alho picados" },
+              { q: 2, u: "colheres de sopa", n: "extrato de tomate" },
+              { q: 0.5, u: "colher de chá", n: "cominho moído" },
+              { q: 1, u: "colher de chá", n: "páprica defumada" },
+              { q: 0.5, u: "colher de chá", n: "alho em pó" },
+              { q: 1, u: "colher de chá", n: "páprica" },
+              { q: null, u: "", n: "Sal e pimenta-do-reino a gosto" },
+              { q: 0.5, u: "colher de chá", n: "flocos de pimenta", note: "ajustar a gosto" },
+              { q: 0.5, u: "xícara", n: "água" }
+            ]},
+            { name: "Molho de abacate", items: [
+              { q: 1, u: "", n: "abacate maduro" },
+              { q: 2, u: "colheres de sopa", n: "coentro fresco" },
+              { q: 2, u: "", n: "dentes de alho" },
+              { q: null, u: "", n: "Suco de 1/2 limão" },
+              { q: 1, u: "colher de sopa", n: "azeite" },
+              { q: null, u: "", n: "Sal e pimenta a gosto" },
+              { q: 4, u: "colheres de sopa", n: "água" }
+            ]}
+          ],
+          steps: [
+            { group: "", text: "Refogue a cebola em fogo médio até ficar macia; junte o alho e refogue até perfumar." },
+            { group: "", text: "Acrescente a carne moída, desfazendo os pedaços, e cozinhe até dourar." },
+            { group: "", text: "Misture o extrato de tomate, o cominho, a páprica defumada, a páprica, os flocos de pimenta, o alho em pó, o sal e a pimenta-do-reino." },
+            { group: "", text: "Junte a 1/2 xícara de água e cozinhe até o recheio engrossar e ficar encorpado. Retire do fogo." },
+            { group: "", text: "Molho: bata todos os ingredientes do molho de abacate até ficar liso e cremoso." },
+            { group: "", text: "Enrole cada metade de tortilha em formato de cone e prenda a borda com um palito." },
+            { group: "", text: "Coloque meia fatia de queijo dentro de cada cone." },
+            { group: "", text: "Recheie com a carne e cubra com cerca de 1 colher de sopa de muçarela ralada por cone." },
+            { group: "", text: "Doure os cones em frigideira grande com uma camada fina de azeite quente, virando com cuidado, até a tortilha ficar dourada e crocante e o queijo derreter (o vídeo não informa o tempo)." },
+            { group: "", text: "Retire os palitos antes de comer. Sirva quente, com o molho por cima ou ao lado para mergulhar." }
+          ],
+          tips: ["O molho leva água e pimenta — não vai iogurte grego, como aparece em versões parecidas."],
+          uncertainties: ["Tamanho das tortilhas, tipo do queijo fatiado e tempos das etapas não são informados no vídeo."],
+          adaptation: ""
+        },
+        {
+          id: "seed-pudim", title: "Pudim de milho com calda de caramelo",
+          source_url: "https://youtube.com/shorts/L8TJi6Rf6Ns?is=Xu6oSyUdqzU_pyQt", source_title: "Se tiver milho faça isso!",
+          channel: "Piu e Cabelo", duration: "1:36", servings: "1 pudim", prep_time: "", cook_time: "10 min na panela de pudim, em banho-maria", total_time: "10 min + geladeira",
+          tags: ["Doces"], status: "quero-fazer", favorite: false,
+          cover_url: "", created_by: "",
+          groups: [
+            { name: "Pudim", items: [
+              { q: 2, u: "latas", n: "milho verde escorrido", note: "340 g no total" },
+              { q: 3, u: "", n: "ovos" },
+              { q: 1, u: "lata/caixinha", n: "leite condensado", note: "395 g" },
+              { q: 400, u: "ml", n: "leite", note: "no vídeo: a embalagem do leite condensado cheia, como medida" }
+            ]},
+            { name: "Calda de caramelo", items: [
+              { q: 1, u: "xícara", n: "açúcar" },
+              { q: 1, u: "xícara", n: "água", note: "dividida em duas metades de 1/2 xícara" },
+              { q: null, u: "", n: "Um pouquinho de vinagre", note: "quantidade não informada" }
+            ]}
+          ],
+          steps: [
+            { group: "", text: "Quebre um ovo dentro de cada lata de milho escorrido e o terceiro ovo na embalagem do leite condensado. Despeje tudo no liquidificador, junte o leite e bata." },
+            { group: "", text: "Calda: em uma panela, coloque o açúcar, a primeira 1/2 xícara de água e um pouquinho de vinagre; dissolva e leve ao fogo até o ponto de caramelo." },
+            { group: "", text: "Desligue o fogo, junte a outra 1/2 xícara de água com cuidado (pode respingar) e mexa até dissolver. Despeje na forma e espalhe a calda, inclusive nas laterais." },
+            { group: "", text: "Coe a massa do pudim com uma peneira, direto na forma caramelizada." },
+            { group: "", text: "Cozinhe na panela de pudim, em banho-maria, por 10 minutos. Teste com palito ou garfo: deve sair limpo." },
+            { group: "", text: "Deixe esfriar e leve à geladeira (tempo não informado no vídeo). Solte as laterais com uma faquinha, vire em um prato e regue com a calda da forma." }
+          ],
+          tips: ["Quebrar os ovos nas latas de milho ajuda a aproveitar tudo.", "Coar a massa deixa o pudim liso.", "Juntar a água da calda fora do fogo evita que ela endureça."],
+          uncertainties: ["O tempo de geladeira não é informado no vídeo: o passo só manda levar à geladeira depois de esfriar.", "A quantidade de vinagre da calda não é informada — o vídeo diz apenas “um pouquinho”."],
+          adaptation: "Sem panela de pudim (sugestão, não está no vídeo): assar em banho-maria no forno a 180 °C até firmar e o palito sair limpo, conferindo a partir de 45 minutos. O tempo varia com a forma."
+        },
+        {
+          id: "seed-torta", title: "Torta de limão com base de biscoito e amendoim",
+          source_url: "https://youtube.com/shorts/7CA0mSd6fug?is=JtOYh7wjneev_f3Q", source_title: "Você nunca viu uma torta de limão assim!",
+          channel: "Simplifique com Dani Brito", duration: "2:15", servings: "1 torta (receita dobrada)", prep_time: "", cook_time: "", total_time: "Geladeira: pelo menos 30 min",
+          tags: ["Doces"], status: "quero-fazer", favorite: false,
+          cover_url: "", created_by: "",
+          groups: [
+            { name: "Base", items: [
+              { q: 2, u: "pacotes", n: "biscoito Maizena", note: "peso do pacote não informado" },
+              { q: 280, u: "g", n: "margarina" },
+              { q: null, u: "", n: "Amendoim picado a gosto" }
+            ]},
+            { name: "Recheio", items: [
+              { q: 2, u: "caixas", n: "leite condensado" },
+              { q: 2, u: "caixas", n: "creme de leite" },
+              { q: null, u: "", n: "Suco de 4 limões" },
+              { q: null, u: "", n: "Um pouco de amendoim no creme", note: "a gosto" }
+            ]},
+            { name: "Cobertura (ganache)", items: [
+              { q: 2, u: "barras", n: "chocolate branco", note: "90 g no comentário, sem esclarecer se é cada uma ou o total" },
+              { q: 1, u: "caixa", n: "creme de leite" }
+            ]}
+          ],
+          steps: [
+            { group: "", text: "Triture os biscoitos no processador ou liquidificador." },
+            { group: "", text: "Derreta a margarina por 30 segundos no micro-ondas e misture aos biscoitos até formar uma farofa que, apertada, vira massa. Junte o amendoim picado." },
+            { group: "", text: "Forre uma forma de fundo removível com a massa, em camada grossa, e leve ao forno (tempo e temperatura não informados no vídeo — ver adaptação)." },
+            { group: "", text: "Recheio: bata no liquidificador o leite condensado, o creme de leite e o suco de limão; despeje sobre a base." },
+            { group: "", text: "Cobertura: derreta o chocolate branco por 30 segundos no micro-ondas, misture o creme de leite até virar ganache e espalhe por cima." },
+            { group: "", text: "Gele por pelo menos 30 minutos antes de desenformar e servir." }
+          ],
+          tips: ["Dobrar a receita rende base bem grossa e recheio alto.", "O amendoim crocante contrasta com o creme de limão."],
+          uncertainties: ["Chocolate branco: o comentário fixado diz apenas “2 barras de chocolate branco 90 g”, sem deixar claro se são 90 g por barra ou no total. Com 90 g por barra (180 g no total), a ganache fica mais firme; com 90 g no total, mais mole."],
+          adaptation: "Base no forno (sugestão, não está no vídeo): assar a 180 °C por cerca de 10 a 15 minutos, até firmar e dourar levemente."
+        },
+        {
+          id: "seed-palitos", title: "Palitos de batata crocantes",
+          source_url: "https://youtube.com/shorts/Gn0sOWkrNgY?is=6xfucU_ghsyRpuZl", source_title: "Essa é bem interessante pra fazer (react)",
+          channel: "Will (react) · original @panignite", duration: "0:22", servings: "Não informado no vídeo", prep_time: "", cook_time: "Não informado no vídeo", total_time: "",
+          tags: ["Petiscos"], status: "quero-fazer", favorite: false,
+          cover_url: "", created_by: "",
+          groups: [
+            { name: "Como aparece no vídeo (sem quantidades)", items: [
+              { q: null, u: "", n: "Batata amassada" },
+              { q: null, u: "", n: "“Farinha”", note: "o vídeo não identifica o tipo" },
+              { q: null, u: "", n: "Sal" },
+              { q: null, u: "", n: "Óleo para fritar" }
+            ]},
+            { name: "Versão sugerida para testar (adaptação)", items: [
+              { q: 600, q2: 750, u: "g", n: "batata cozida, muito bem escorrida e amassada ainda quente" },
+              { q: 45, q2: 60, u: "g", n: "amido de milho", note: "juntando aos poucos até firmar" },
+              { q: 1, u: "colher de chá", n: "sal" },
+              { q: 1, q2: 3, u: "colheres de sopa", n: "salsinha ou cheiro-verde picado", note: "opcional" },
+              { q: null, u: "", n: "Páprica, alho em pó e pimenta a gosto", note: "opcional" },
+              { q: null, u: "", n: "Óleo para fritar" }
+            ]}
+          ],
+          steps: [
+            { group: "Modo de preparo do vídeo", text: "Amasse a batata até virar uma massa." },
+            { group: "Modo de preparo do vídeo", text: "Misture a farinha e o sal à massa." },
+            { group: "Modo de preparo do vídeo", text: "Coloque a massa em um saco plástico e achate com um rolo, formando uma placa fina." },
+            { group: "Modo de preparo do vídeo", text: "Corte a placa em palitos." },
+            { group: "Modo de preparo do vídeo", text: "Frite até dourar. O vídeo mostra os palitos prontos e crocantes, com um molho avermelhado ao lado (molho não descrito)." },
+            { group: "Modo de preparo da versão sugerida", text: "Misture a batata amassada com o amido de milho, o sal e os temperos até formar uma massa firme. Deixe o vapor sair para a massa ficar seca." },
+            { group: "Modo de preparo da versão sugerida", text: "Abra a massa dentro de um saco plástico com o rolo, em uma placa de cerca de 1 cm." },
+            { group: "Modo de preparo da versão sugerida", text: "Corte em palitos e leve ao freezer por 15 a 60 minutos para firmar." },
+            { group: "Modo de preparo da versão sugerida", text: "Frite em óleo a 170–180 °C, em levas pequenas, por cerca de 3 a 4 minutos, até dourar." },
+            { group: "Modo de preparo da versão sugerida", text: "Escorra em grade ou papel-toalha e sirva na hora." }
+          ],
+          tips: [],
+          uncertainties: ["Este vídeo é um react: ele mostra o método, mas não informa nenhuma quantidade, nem o tipo da farinha, nem tempo ou temperatura de fritura."],
+          adaptation: "A versão com amido de milho e ervas (segunda seção de ingredientes e segunda parte do preparo) é uma adaptação separada, montada a partir de receitas parecidas com o mesmo método do saco plástico — não é a receita do vídeo."
+        },
+        {
+          id: "seed-barra", title: "Barra proteica de chocolate branco",
+          source_url: "https://youtube.com/shorts/Xh1Ptn_hH-U?is=Ty3fp33_qjSi43I2", source_title: "Barra de chocolate branco proteica",
+          channel: "Victor Foods", duration: "2:26", servings: "1 barra/pote · cerca de 300 kcal no total (segundo o vídeo)", prep_time: "", cook_time: "", total_time: "Freezer de um dia para o outro",
+          tags: ["Fit e proteicas"], status: "quero-fazer", favorite: false,
+          cover_url: "", created_by: "",
+          groups: [
+            { name: "Ingredientes", items: [
+              { q: 50, u: "g", n: "whey sabor chocolate branco", note: "2 scoops" },
+              { q: 10, u: "g", n: "creatina" },
+              { q: 20, u: "g", n: "leite em pó desnatado" },
+              { q: null, u: "", n: "Leite desnatado líquido, até dar o ponto", note: "quantidade não informada" }
+            ]}
+          ],
+          steps: [
+            { group: "", text: "Pese os ingredientes secos em um pote, tarando a balança entre eles: whey, creatina e leite em pó." },
+            { group: "", text: "Junte o leite líquido aos poucos, mexendo, até formar um creme consistente." },
+            { group: "", text: "Tampe e leve ao freezer de um dia para o outro." },
+            { group: "", text: "Desenforme, quebre em pedaços e coma como barra. A textura fica entre picolé e barra de chocolate." }
+          ],
+          tips: ["Use um pote liso, sem relevo, para a barra soltar com facilidade.", "Pesar tudo ajuda a controlar as calorias.", "Sem whey de chocolate branco, o próprio vídeo sugere usar whey de chocolate comum.", "A creatina não muda a textura — quem não usa creatina pode omitir."],
+          uncertainties: ["Não vai chocolate branco de verdade: o sabor vem do whey."],
+          adaptation: ""
+        },
+        {
+          id: "seed-batata-japonesa", title: "Batata frita japonesa",
+          source_url: "https://youtube.com/shorts/M6SC4XEctp0?is=xJxn7A0Hmt7hoM3a", source_title: "🍟 BATATA FRITA JAPONESA! 🇯🇵🤤",
+          channel: "", duration: "", servings: "", prep_time: "30 minutos na geladeira (mais o cozimento da batata, sem tempo informado)", cook_time: "", total_time: "",
+          tags: ["batata", "fritura", "petisco", "salgado", "japonesa"], status: "quero-fazer", favorite: false,
+          cover_url: "", created_by: "",
+          groups: [
+            { name: "Ingredientes", items: [
+              { q: null, u: "", n: "batatas", note: "quantidade não informada na descrição" },
+              { q: 1, u: "colher", n: "páprica", note: "tamanho da colher não especificado na descrição" },
+              { q: 1, u: "colher", n: "sal", note: "tamanho da colher não especificado na descrição" },
+              { q: 3, u: "colheres", n: "amido de milho", note: "tamanho da colher não especificado na descrição" },
+              { q: 1, u: "colher", n: "salsinha", note: "tamanho da colher não especificado na descrição" },
+              { q: null, u: "", n: "óleo para fritar", note: "quantidade não informada na descrição" }
+            ]}
+          ],
+          steps: [
+            { group: "", text: "Cortar as batatas em pedaços e cozinhar até ficarem macias." },
+            { group: "", text: "Amassar bem até formar uma massa." },
+            { group: "", text: "Adicionar a páprica, o sal, o amido de milho e a salsinha; misturar tudo." },
+            { group: "", text: "Colocar em um saco plástico, abrir com um rolo e levar à geladeira por 30 minutos." },
+            { group: "", text: "Cortar no formato de batatas fritas e fritar em óleo bem quente até ficarem douradinhas e crocantes." }
+          ],
+          tips: [],
+          uncertainties: [
+            "Quantidade de batatas não informada na descrição.",
+            "O tamanho das colheres (sopa ou chá) não é especificado na descrição.",
+            "Tempo de cozimento das batatas, temperatura do óleo e tempo de fritura não são informados.",
+            "Porções, canal e duração não identificados na leitura da página do vídeo."
+          ],
+          adaptation: "Versão sugerida para testar (adaptação, não é do vídeo). Começar com 4 batatas médias (cerca de 500 a 600 g), cozidas até ficarem macias e bem amassadas; ler as colheres como colheres de sopa, exceto o sal (1 colher de chá, ajustando a gosto); abrir a massa no saco, gelar por 30 minutos, cortar e fritar em óleo a 170–180 °C até dourar e ficar crocante."
+        }
+      ];
+
+      var STATUS_LABEL = { "quero-fazer": "Quero fazer", "ja-fiz": "Já fiz", "pendente": "Pendente de análise" };
+      var STATUS_CLASS = { "quero-fazer": "", "ja-fiz": "jafiz", "pendente": "pendente" };
+
+      /* ============ ESTADO ============ */
+      var state = {
+        recipes: [], user: null, usingSeed: !CONFIGURED, loadError: "",
+        tag: "Todas", status: "todos", favOnly: false, query: "",
+        scales: {}, checked: {}, shop: {},
+        current: null, detailTab: "ing", cookSteps: [], cookIdx: 0, cookRecipe: null, wakeLock: null,
+        editingId: null
+      };
+
+      /* ============ UTILIDADES ============ */
+      function $(sel) { return document.querySelector(sel); }
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      var FRACS = [[0.125, "⅛"], [0.25, "¼"], [1 / 3, "⅓"], [0.5, "½"], [2 / 3, "⅔"], [0.75, "¾"]];
+      function fmtNum(n) {
+        var rounded = Math.round(n * 100) / 100;
+        if (Math.abs(rounded - Math.round(rounded)) < 0.01) return String(Math.round(rounded));
+        var whole = Math.floor(rounded), rest = rounded - whole;
+        for (var i = 0; i < FRACS.length; i++) {
+          if (Math.abs(rest - FRACS[i][0]) < 0.04) return (whole > 0 ? String(whole) : "") + FRACS[i][1];
+        }
+        return rounded.toFixed(1).replace(".", ",").replace(/,0$/, "");
+      }
+      function fmtQty(item, scale) {
+        if (item.q === null || item.q === undefined || item.q === "") return "";
+        var a = fmtNum(Number(item.q) * scale);
+        if (item.q2) return a + "–" + fmtNum(Number(item.q2) * scale) + (item.u ? " " + item.u : "");
+        return a + (item.u ? " " + item.u : "");
+      }
+      function ingLine(item, scale) {
+        var q = fmtQty(item, scale);
+        var s = (q ? q + " de " : "") + item.n;
+        if (item.note) s += " (" + item.note + ")";
+        return s;
+      }
+      var toastTimer = null;
+      function toast(msg) {
+        var t = $("#toast");
+        t.textContent = msg;
+        t.classList.add("on");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove("on"); }, 2800);
+      }
+      function copyText(text, okMsg) {
+        function done() { toast(okMsg); }
+        function fallback() {
+          var ta = document.createElement("textarea");
+          ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand("copy"); done(); }
+          catch (e) { toast("Não deu para copiar automaticamente — selecione o texto e copie."); }
+          document.body.removeChild(ta);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, fallback);
+        } else { fallback(); }
+      }
+      function youtubeId(url) {
+        if (!url) return null;
+        var m = String(url).match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/);
+        return m ? m[1] : null;
+      }
+      function coverFor(r) {
+        if (r.cover_url) return r.cover_url;
+        var yid = youtubeId(r.source_url);
+        if (yid) return "https://i.ytimg.com/vi/" + yid + "/hqdefault.jpg";
+        return "";
+      }
+      function newId() {
+        if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+        return "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+      }
+      function friendlyError(err) {
+        var msg = (err && err.message) ? err.message : String(err || "erro desconhecido");
+        if (/Invalid login credentials/i.test(msg)) return "E-mail ou senha incorretos. Confira e tente de novo.";
+        if (/Failed to fetch|NetworkError/i.test(msg)) return "Sem conexão com o servidor. Verifique sua internet e tente de novo.";
+        if (/relation .* does not exist|Could not find the table/i.test(msg)) return "A tabela “recipes” ainda não existe no Supabase. Rode o SQL de criação da tabela no projeto e recarregue a página.";
+        if (/permission|row-level security|RLS/i.test(msg)) return "O Supabase recusou a operação (permissões/RLS). Confira as políticas da tabela “recipes”.";
+        if (/JWT|not authenticated|Auth session missing/i.test(msg)) return "Sua sessão expirou. Entre de novo para continuar.";
+        if (/different from the old password/i.test(msg)) return "A nova senha precisa ser diferente da senha atual.";
+        if (/Password should be at least|weak password|pwned/i.test(msg)) return "Senha muito curta ou fraca: use pelo menos 6 caracteres, misturando letras e números.";
+        if (/rate limit|too many/i.test(msg)) return "Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente de novo.";
+        return "Algo deu errado: " + msg;
+      }
+
+      /* ============ NORMALIZAÇÃO (banco -> modelo da página) ============ */
+      function numOrNull(v) {
+        if (v === null || v === undefined || v === "") return null;
+        var n = Number(String(v).replace(",", "."));
+        return isNaN(n) ? null : n;
+      }
+      function normalizeRow(row) {
+        var groups = [];
+        var rawIng = Array.isArray(row.ingredients) ? row.ingredients : [];
+        rawIng.forEach(function (g) {
+          if (!g) return;
+          if (Array.isArray(g.items)) {
+            groups.push({
+              name: g.name || g.section || "Ingredientes",
+              items: g.items.map(function (it) {
+                return {
+                  q: numOrNull(it.qty != null ? it.qty : it.q),
+                  q2: numOrNull(it.qty2 != null ? it.qty2 : it.q2),
+                  u: it.unit || it.u || "",
+                  n: it.name || it.item || it.n || "",
+                  note: it.note || ""
+                };
+              })
+            });
+          } else if (g.name || g.item || g.n) {
+            if (!groups.length) groups.push({ name: "Ingredientes", items: [] });
+            groups[0].items.push({
+              q: numOrNull(g.qty != null ? g.qty : g.q), q2: numOrNull(g.qty2 != null ? g.qty2 : g.q2),
+              u: g.unit || g.u || "", n: g.name || g.item || g.n || "", note: g.note || ""
+            });
+          }
+        });
+        var steps = [];
+        var rawSteps = Array.isArray(row.steps) ? row.steps : [];
+        rawSteps.forEach(function (s) {
+          if (typeof s === "string") steps.push({ group: "", text: s });
+          else if (s && (s.text || s.step)) steps.push({ group: s.group || "", text: s.text || s.step });
+        });
+        return {
+          id: row.id, title: row.title || "Receita sem título",
+          source_url: row.source_url || "", source_title: row.source_title || "",
+          channel: row.channel || "", duration: row.duration || "",
+          servings: row.servings || "", prep_time: row.prep_time || "",
+          cook_time: row.cook_time || "", total_time: row.total_time || "",
+          tags: Array.isArray(row.tags) ? row.tags : [],
+          status: STATUS_LABEL[row.status] ? row.status : "quero-fazer",
+          favorite: Boolean(row.favorite),
+          groups: groups, steps: steps,
+          tips: Array.isArray(row.tips) ? row.tips : [],
+          uncertainties: Array.isArray(row.uncertainties) ? row.uncertainties : [],
+          adaptation: row.adaptation || "",
+          cover_url: row.cover_url || "", created_by: row.created_by || "",
+          created_at: row.created_at || "", isSeed: false
+        };
+      }
+      function seedNormalized() {
+        return SEED.map(function (s) {
+          var copy = JSON.parse(JSON.stringify(s));
+          copy.isSeed = true;
+          return copy;
+        });
+      }
+      function byId(id) {
+        for (var i = 0; i < state.recipes.length; i++) if (state.recipes[i].id === id) return state.recipes[i];
+        return null;
+      }
+      function scaleOf(id) { return state.scales[id] || 1; }
+      function scaleLabel(id) {
+        var s = scaleOf(id);
+        return (s === 0.5 ? "½" : fmtNum(s)) + "×";
+      }
+      function timeText(r) {
+        return r.total_time || r.cook_time || r.prep_time || "";
+      }
+
+      /* ============ CARREGAMENTO ============ */
+      function showBanner(kind, title, bodyHtml) {
+        var slot = $("#bannerSlot");
+        if (!kind) { slot.innerHTML = ""; return; }
+        slot.innerHTML = '<div class="banner' + (kind === "error" ? " error" : "") + '" role="status"><strong>' +
+          esc(title) + "</strong>" + bodyHtml + "</div>";
+      }
+      function seedBanner() {
+        showBanner("warn", "Modo de demonstração — Supabase ainda não conectado",
+          "Você está vendo as receitas iniciais em modo de leitura. Para adicionar, editar e salvar receitas no banco de dados, preencha as constantes <code>SUPABASE_URL</code> e <code>SUPABASE_ANON_KEY</code> no topo do código desta página com os dados do seu projeto Supabase.");
+      }
+      function loadRecipes() {
+        if (!CONFIGURED || !sb) {
+          state.recipes = seedNormalized();
+          state.usingSeed = true;
+          seedBanner();
+          afterLoad();
+          return;
+        }
+        sb.from("recipes").select("*").order("created_at", { ascending: false }).then(function (res) {
+          if (res.error) {
+            state.recipes = [];
+            state.usingSeed = false;
+            state.loadError = friendlyError(res.error);
+            showBanner("error", "Não foi possível carregar as receitas do Supabase",
+              esc(state.loadError) +
+              '<br><br><button type="button" class="btn" onclick="location.reload()">Tentar de novo</button>');
+          } else {
+            state.recipes = (res.data || []).map(normalizeRow);
+            state.usingSeed = false;
+            state.loadError = "";
+            if (AUTH_LINK_ERROR) {
+              showBanner("error", "O link de acesso expirou ou já foi usado",
+                "Detalhe do Supabase: " + esc(AUTH_LINK_ERROR) +
+                ". Peça um novo convite ou entre e use “Esqueci minha senha” para receber um link novo.");
+              AUTH_LINK_ERROR = "";
+            } else {
+              showBanner(null);
+            }
+            state.recipes.forEach(function (r) { if (!state.scales[r.id]) state.scales[r.id] = 1; });
+          }
+          afterLoad();
+        }, function (err) {
+          state.recipes = [];
+          state.usingSeed = false;
+          state.loadError = friendlyError(err);
+          showBanner("error", "Não foi possível carregar as receitas do Supabase",
+            esc(state.loadError) +
+            '<br><br><button type="button" class="btn" onclick="location.reload()">Tentar de novo</button>');
+          afterLoad();
+        });
+      }
+      function afterLoad() {
+        state.recipes.forEach(function (r) { if (!state.scales[r.id]) state.scales[r.id] = 1; });
+        renderFilters(); renderCards(); renderShop(); renderEditor(); renderImportNotice();
+        if (state.current && $("#detailOverlay").classList.contains("on")) openDetail(state.current, true);
+      }
+
+      /* ============ AUTENTICAÇÃO ============ */
+      function renderAccount() {
+        var bar = $("#accountBar"), slot = $("#loginBoxSlot");
+        renderImportNotice();
+        if (!CONFIGURED) {
+          bar.innerHTML = '<span style="color:var(--muted)">Demonstração</span>';
+          slot.innerHTML = "";
+          renderBottomBar();
+          return;
+        }
+        if (state.user) {
+          var initial = (state.user.email || "?").charAt(0).toUpperCase();
+          bar.innerHTML = '<span class="avatar" aria-hidden="true">' + esc(initial) + '</span>' +
+            '<span class="who-email">' + esc(state.user.email) + '</span>' +
+            '<button type="button" class="btn small" id="logoutBtn">Sair</button>';
+          slot.innerHTML = "";
+          $("#logoutBtn").addEventListener("click", function () {
+            sb.auth.signOut().then(function () { toast("Você saiu. Até logo!"); });
+          });
+        } else {
+          bar.innerHTML = '<button type="button" class="btn small primary" id="showLoginBtn">Entrar</button>';
+          slot.innerHTML = "";
+          $("#showLoginBtn").addEventListener("click", renderLoginForm);
+        }
+        renderBottomBar();
+      }
+      function renderLoginForm() {
+        var slot = $("#loginBoxSlot");
+        slot.innerHTML =
+          '<form class="loginbox" id="loginForm">' +
+          "<h2>Entrar</h2>" +
+          "<p>Acesso só para vocês dois, por convite — não há cadastro por aqui.</p>" +
+          '<div class="form-error" id="loginError"></div>' +
+          '<div class="field"><label for="loginEmail">E-mail</label>' +
+          '<input id="loginEmail" type="email" autocomplete="username" required /></div>' +
+          '<div class="field"><label for="loginPass">Senha</label>' +
+          '<input id="loginPass" type="password" autocomplete="current-password" required /></div>' +
+          '<button class="btn primary" type="submit" style="width:100%">Entrar</button>' +
+          '<p style="margin:10px 0 0;text-align:center"><button type="button" class="linklike" id="forgotBtn">Esqueci minha senha</button></p>' +
+          '<div class="login-msg" id="loginMsg" hidden></div>' +
+          "</form>";
+        $("#loginEmail").focus();
+        $("#forgotBtn").addEventListener("click", function () {
+          var email = $("#loginEmail").value.trim();
+          var msg = $("#loginMsg");
+          function showMsg(text, isErr) {
+            msg.textContent = text;
+            msg.className = "login-msg" + (isErr ? " error" : "");
+            msg.hidden = false;
+          }
+          if (!email) {
+            showMsg("Digite seu e-mail no campo acima e toque de novo em “Esqueci minha senha”.", true);
+            $("#loginEmail").focus();
+            return;
+          }
+          var btn = this;
+          btn.disabled = true;
+          sb.auth.resetPasswordForEmail(email, {
+            redirectTo: window.location.origin + window.location.pathname
+          }).then(function (res) {
+            btn.disabled = false;
+            if (res.error) {
+              showMsg(friendlyError(res.error), true);
+            } else {
+              showMsg("Enviamos um link de redefinição para " + email + ". Abra o e-mail, toque no link e defina sua nova senha aqui no site.", false);
+            }
+          });
+        });
+        $("#loginForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var email = $("#loginEmail").value.trim(), pass = $("#loginPass").value;
+          var errBox = $("#loginError");
+          errBox.classList.remove("on");
+          sb.auth.signInWithPassword({ email: email, password: pass }).then(function (res) {
+            if (res.error) {
+              errBox.textContent = friendlyError(res.error);
+              errBox.classList.add("on");
+            } else {
+              toast("Login feito. Bem-vindo(a)!");
+            }
+          });
+        });
+      }
+      /* ============ DEFINIR SENHA (convite / recuperação) ============ */
+      var passwordModalOpen = false;
+      function isPasswordLinkFlow() {
+        return AUTH_LINK_TYPE === "invite" || AUTH_LINK_TYPE === "recovery";
+      }
+      function showPasswordModal() {
+        if (!sb || passwordModalOpen) return;
+        passwordModalOpen = true;
+        var ov = $("#passwordOverlay");
+        ov.innerHTML =
+          '<form class="pw-card" id="pwForm" novalidate>' +
+          "<h2>Defina sua senha</h2>" +
+          "<p>Você chegou pelo link do convite (ou de recuperação de senha). Crie a senha da sua conta — depois de salvar, você continua conectado(a) e já pode usar o site normalmente.</p>" +
+          '<div class="pw-ok" id="pwOk" role="status"></div>' +
+          '<div class="form-error" id="pwError"></div>' +
+          '<div class="field"><label for="pwNew">Nova senha</label>' +
+          '<input id="pwNew" type="password" autocomplete="new-password" />' +
+          '<span class="hint" style="color:var(--muted);font-size:.9rem">Mínimo de 6 caracteres.</span></div>' +
+          '<div class="field"><label for="pwConfirm">Confirmar nova senha</label>' +
+          '<input id="pwConfirm" type="password" autocomplete="new-password" /></div>' +
+          '<button class="btn primary" type="submit" id="pwSave" style="width:100%">Salvar senha</button>' +
+          "</form>";
+        ov.classList.add("on");
+        document.body.style.overflow = "hidden";
+        var first = $("#pwNew");
+        if (first) first.focus();
+        $("#pwForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var pass = $("#pwNew").value, confirm = $("#pwConfirm").value;
+          var errBox = $("#pwError"), okBox = $("#pwOk");
+          function fail(msg) {
+            okBox.classList.remove("on");
+            errBox.textContent = msg;
+            errBox.classList.add("on");
+          }
+          errBox.classList.remove("on");
+          if (!pass || pass.length < 6) { fail("A senha precisa ter pelo menos 6 caracteres."); $("#pwNew").focus(); return; }
+          if (pass !== confirm) { fail("As senhas não conferem. Digite a mesma senha nos dois campos."); $("#pwConfirm").focus(); return; }
+          var btn = $("#pwSave");
+          btn.disabled = true; btn.textContent = "Salvando…";
+          sb.auth.updateUser({ password: pass }).then(function (res) {
+            btn.disabled = false; btn.textContent = "Salvar senha";
+            if (res.error) { fail(friendlyError(res.error)); return; }
+            errBox.classList.remove("on");
+            okBox.textContent = "Senha definida com sucesso! Você já está conectado(a).";
+            okBox.classList.add("on");
+            toast("Senha definida. Bem-vindo(a)!");
+            setTimeout(function () {
+              passwordModalOpen = false;
+              ov.classList.remove("on");
+              ov.innerHTML = "";
+              if (!$("#detailOverlay").classList.contains("on")) document.body.style.overflow = "";
+              AUTH_LINK_TYPE = "";
+              renderAccount(); renderCards(); renderEditor();
+            }, 900);
+          });
+        });
+      }
+      function initAuth() {
+        if (!CONFIGURED || !sb) { renderAccount(); return; }
+        sb.auth.getSession().then(function (res) {
+          state.user = res.data && res.data.session ? res.data.session.user : null;
+          renderAccount(); renderCards(); renderEditor();
+          if (state.user && isPasswordLinkFlow()) showPasswordModal();
+        });
+        sb.auth.onAuthStateChange(function (event, session) {
+          state.user = session ? session.user : null;
+          if (event === "PASSWORD_RECOVERY" || (session && isPasswordLinkFlow())) showPasswordModal();
+          renderAccount(); renderCards(); renderEditor();
+          if (state.current && $("#detailOverlay").classList.contains("on")) openDetail(state.current, true);
+        });
+      }
+      function canEdit() { return CONFIGURED && Boolean(state.user) && !state.usingSeed; }
+
+      /* ============ LISTA / BUSCA / FILTROS ============ */
+      function allTags() {
+        var seen = {}, out = [];
+        state.recipes.forEach(function (r) {
+          (r.tags || []).forEach(function (t) { if (!seen[t]) { seen[t] = 1; out.push(t); } });
+        });
+        return out.sort();
+      }
+      function renderFilters() {
+        var html = "";
+        html += '<button type="button" class="chip" data-tag="Todas" aria-pressed="' + (state.tag === "Todas") + '">Todas</button>';
+        allTags().forEach(function (t) {
+          html += '<button type="button" class="chip" data-tag="' + esc(t) + '" aria-pressed="' + (state.tag === t) + '">' + esc(t) + "</button>";
+        });
+        html += '<span class="sep" aria-hidden="true"></span>';
+        html += '<button type="button" class="chip" data-status="todos" aria-pressed="' + (state.status === "todos") + '">Qualquer status</button>';
+        Object.keys(STATUS_LABEL).forEach(function (k) {
+          html += '<button type="button" class="chip" data-status="' + k + '" aria-pressed="' + (state.status === k) + '">' + STATUS_LABEL[k] + "</button>";
+        });
+        html += '<span class="sep" aria-hidden="true"></span>';
+        html += '<button type="button" class="chip" data-fav="1" aria-pressed="' + state.favOnly + '">★ Favoritas</button>';
+        $("#filterChips").innerHTML = html;
+        Array.prototype.forEach.call(document.querySelectorAll("#filterChips .chip"), function (b) {
+          b.addEventListener("click", function () {
+            if (b.hasAttribute("data-tag")) state.tag = b.getAttribute("data-tag");
+            else if (b.hasAttribute("data-status")) state.status = b.getAttribute("data-status");
+            else if (b.hasAttribute("data-fav")) state.favOnly = !state.favOnly;
+            renderFilters(); renderCards();
+          });
+        });
+      }
+      function recipeMatches(r) {
+        if (state.tag !== "Todas" && (r.tags || []).indexOf(state.tag) === -1) return false;
+        if (state.status !== "todos" && r.status !== state.status) return false;
+        if (state.favOnly && !r.favorite) return false;
+        if (!state.query) return true;
+        var q = state.query.toLowerCase();
+        var hay = r.title + " " + r.channel + " " + (r.tags || []).join(" ");
+        r.groups.forEach(function (g) { g.items.forEach(function (it) { hay += " " + it.n; }); });
+        return hay.toLowerCase().indexOf(q) !== -1;
+      }
+      var ICON_CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+      var ICON_SERVE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17h16"/><path d="M12 7a8 8 0 0 1 8 8H4a8 8 0 0 1 8-8Z"/><path d="M12 7V5"/></svg>';
+      function renderCards() {
+        var list = state.recipes.filter(recipeMatches);
+        var emptyEl = $("#emptyState");
+        if (state.loadError) {
+          $("#resultCount").textContent = "";
+          emptyEl.innerHTML = "<strong>Não deu para carregar as receitas.</strong><br>Confira sua conexão e toque em “Tentar de novo” no aviso acima.";
+          emptyEl.hidden = false;
+        } else if (state.recipes.length === 0 && CONFIGURED && !state.usingSeed) {
+          $("#resultCount").textContent = "";
+          emptyEl.innerHTML = "<strong>Nenhuma receita por aqui ainda.</strong>" +
+            (state.user
+              ? '<div class="row-actions" style="justify-content:center"><button type="button" class="btn primary" id="emptyImportBtn">Importar as ' + SEED.length + ' receitas iniciais</button></div>'
+              : '<div class="row-actions" style="justify-content:center"><button type="button" class="btn primary" id="emptyLoginBtn">Entrar</button></div>');
+          emptyEl.hidden = false;
+        } else {
+          $("#resultCount").textContent = list.length === state.recipes.length
+            ? state.recipes.length + (state.recipes.length === 1 ? " receita salva" : " receitas salvas")
+            : list.length + (list.length === 1 ? " receita encontrada" : " receitas encontradas");
+          emptyEl.innerHTML = "<strong>Nada encontrado com esses filtros.</strong>" +
+            '<div class="row-actions" style="justify-content:center"><button type="button" class="btn" id="emptyClearBtn">Limpar busca e filtros</button></div>';
+          emptyEl.hidden = list.length > 0;
+        }
+        var impBtn = $("#emptyImportBtn");
+        if (impBtn) impBtn.addEventListener("click", function () { confirmImport(impBtn); });
+        var loginBtn = $("#emptyLoginBtn");
+        if (loginBtn) loginBtn.addEventListener("click", function () {
+          renderLoginForm();
+          $("#loginBoxSlot").scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+        var clearBtn = $("#emptyClearBtn");
+        if (clearBtn) clearBtn.addEventListener("click", function () {
+          state.query = ""; state.tag = "Todas"; state.status = "todos"; state.favOnly = false;
+          $("#searchInput").value = "";
+          renderFilters(); renderCards();
+        });
+        $("#cardGrid").innerHTML = list.map(function (r) {
+          var cover = coverFor(r);
+          var photo = cover
+            ? '<img src="' + esc(cover) + '" alt="" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'" /><span class="noimg" style="display:none">' + esc(r.title) + "</span>"
+            : '<span class="noimg">' + esc(r.title) + "</span>";
+          var tagList = [];
+          if (r.status !== "quero-fazer") tagList.push('<span class="tag status ' + STATUS_CLASS[r.status] + '">' + STATUS_LABEL[r.status] + "</span>");
+          (r.tags || []).forEach(function (t) { tagList.push('<span class="tag">' + esc(t) + "</span>"); });
+          var tags = tagList.slice(0, 2).join("");
+          var t = timeText(r);
+          return '<button type="button" class="card" data-open="' + esc(r.id) + '">' +
+            '<span class="photo">' + photo + (r.favorite ? '<span class="favmark" aria-label="Favorita">★</span>' : "") + "</span>" +
+            '<span class="body">' + (tags ? '<span class="tagrow">' + tags + "</span>" : "") +
+            "<h2>" + esc(r.title) + "</h2>" +
+            (t ? '<span class="meta"><span>' + ICON_CLOCK + esc(t) + "</span></span>" : "") +
+            "</span></button>";
+        }).join("");
+        Array.prototype.forEach.call(document.querySelectorAll("[data-open]"), function (b) {
+          b.addEventListener("click", function () { openDetail(b.getAttribute("data-open")); });
+        });
+      }
+      $("#searchInput").addEventListener("input", function (e) {
+        state.query = e.target.value.trim();
+        renderCards();
+      });
+
+      /* ============ DETALHE ============ */
+      function openDetail(id, keepScroll) {
+        var r = byId(id);
+        if (!r) return;
+        state.current = id;
+        if (!keepScroll) state.detailTab = "ing";
+        var scale = scaleOf(id);
+        var cover = coverFor(r);
+        var html = "";
+        html += '<div class="detail-top">' +
+          '<button type="button" class="btn" id="dBack">← Voltar</button>' +
+          '<span class="spacer"></span>';
+        if (canEdit()) {
+          html += '<button type="button" class="btn" id="dEdit">Editar</button>' +
+                  '<button type="button" class="btn danger" id="dDelete">Excluir</button>';
+        }
+        html += "</div>";
+        html += '<div class="detail-inner">';
+        html += '<div class="detail-hero">' + (cover
+          ? '<img src="' + esc(cover) + '" alt="" onerror="this.parentNode.innerHTML=\'<div class=&quot;noimg&quot;>' + esc(r.title) + '</div>\'" />'
+          : '<div class="noimg">' + esc(r.title) + "</div>") + "</div>";
+        html += "<h2>" + esc(r.title) + (r.favorite ? ' <span aria-label="Favorita" style="color:#ffb02e">★</span>' : "") + "</h2>";
+        var pills = "";
+        (r.tags || []).forEach(function (t) { pills += '<span class="pill">' + esc(t) + "</span>"; });
+        pills += '<span class="pill">' + STATUS_LABEL[r.status] + "</span>";
+        if (r.servings) pills += '<span class="pill">Rendimento: ' + esc(r.servings) + "</span>";
+        if (r.prep_time) pills += '<span class="pill">Preparo: ' + esc(r.prep_time) + "</span>";
+        if (r.cook_time) pills += '<span class="pill">Cozimento: ' + esc(r.cook_time) + "</span>";
+        if (r.total_time) pills += '<span class="pill">Total: ' + esc(r.total_time) + "</span>";
+        if (r.duration) pills += '<span class="pill">Vídeo: ' + esc(r.duration) + "</span>";
+        if (r.channel) pills += '<span class="pill">Canal: ' + esc(r.channel) + "</span>";
+        html += '<div class="detail-meta">' + pills + "</div>";
+        var hasTips = Boolean((r.tips && r.tips.length) || (r.uncertainties && r.uncertainties.length) || r.adaptation);
+        var tab = state.detailTab || "ing";
+        if (tab === "tips" && !hasTips) tab = "ing";
+        html += '<div class="seg" role="tablist" aria-label="Seções da receita">' +
+          '<button type="button" role="tab" data-tab="ing" aria-selected="' + (tab === "ing") + '">Ingredientes</button>' +
+          '<button type="button" role="tab" data-tab="steps" aria-selected="' + (tab === "steps") + '">Preparo</button>' +
+          (hasTips ? '<button type="button" role="tab" data-tab="tips" aria-selected="' + (tab === "tips") + '">Dicas</button>' : "") +
+          "</div>";
+        html += '<div class="tabpanel" data-panel="ing"' + (tab === "ing" ? "" : " hidden") + '>';
+
+        if (r.groups.length) {
+          html += '<div class="scaler"><span class="lbl">Ajustar porções</span>' +
+            '<span class="ctl"><button type="button" id="dMinus" aria-label="Diminuir porções">−</button>' +
+            '<span class="val" id="dScaleVal">' + scaleLabel(id) + "</span>" +
+            '<button type="button" id="dPlus" aria-label="Aumentar porções">+</button></span></div>';
+          r.groups.forEach(function (g, gi) {
+            html += '<p class="group-name">' + esc(g.name) + '</p><ul class="ing">';
+            g.items.forEach(function (it, ii) {
+              var key = id + "|" + gi + "|" + ii;
+              var q = fmtQty(it, scale);
+              html += '<li><label><input type="checkbox" data-check="' + esc(key) + '"' + (state.checked[key] ? " checked" : "") + " />" +
+                '<span class="' + (state.checked[key] ? "done" : "") + '">' +
+                (q ? '<span class="qty">' + esc(q) + "</span> " : "") + esc(it.n) +
+                (it.note ? ' <span class="note">(' + esc(it.note) + ")</span>" : "") +
+                "</span></label></li>";
+            });
+            html += "</ul>";
+          });
+        } else {
+          html += '<p style="color:var(--muted);margin-top:14px">Ingredientes ainda não cadastrados.</p>';
+        }
+        html += '</div><div class="tabpanel" data-panel="steps"' + (tab === "steps" ? "" : " hidden") + '>';
+        if (r.steps.length) {
+          var lastGroup = null;
+          r.steps.forEach(function (s, i) {
+            if (s.group && s.group !== lastGroup) {
+              if (lastGroup !== null) html += "</ol>";
+              html += '<p class="group-name">' + esc(s.group) + '</p><ol class="steps">';
+              lastGroup = s.group;
+            } else if (lastGroup === null) {
+              html += '<ol class="steps">'; lastGroup = "";
+            }
+            html += "<li>" + esc(s.text) + "</li>";
+            if (i === r.steps.length - 1) html += "</ol>";
+          });
+        } else {
+          html += '<p style="color:var(--muted);margin-top:14px">Passos ainda não cadastrados.</p>';
+        }
+        html += "</div>";
+        if (hasTips) html += '<div class="tabpanel" data-panel="tips"' + (tab === "tips" ? "" : " hidden") + '>';
+        if (r.tips && r.tips.length) {
+          html += '<div class="tips"><h4>Dicas e notas</h4><ul>';
+          r.tips.forEach(function (t) { html += "<li>" + esc(t) + "</li>"; });
+          html += "</ul></div>";
+        }
+        if (r.uncertainties && r.uncertainties.length) {
+          html += '<div class="warn"><h4>O que o vídeo não informa</h4><ul>';
+          r.uncertainties.forEach(function (t) { html += "<li>" + esc(t) + "</li>"; });
+          html += "</ul></div>";
+        }
+        if (r.adaptation) {
+          html += '<div class="adapt"><h4>Adaptação sugerida</h4><p>' + esc(r.adaptation) + "</p></div>";
+        }
+        if (hasTips) html += "</div>";
+        if (r.created_by) html += '<p class="byline">Adicionada por ' + esc(r.created_by) + "</p>";
+        html += "</div>";
+        html += '<div class="detail-bar"><div class="detail-bar-in">' +
+          '<button type="button" class="dbtn primary" id="dCook">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 12h16"/><path d="M5 12a7 7 0 0 0 14 0"/><path d="M9.5 8.2c0-1.6 1-1.6 1-3.2M13.5 8.2c0-1.6 1-1.6 1-3.2"/></svg>Cozinhar</button>' +
+          '<button type="button" class="dbtn" id="dShop">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.2 11.2a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.5-1.2L19.5 8H6"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="16.5" cy="20" r="1.3"/></svg><span id="dShopLbl">' + (state.shop[id] ? "Na lista ✓" : "Compras") + "</span></button>" +
+          '<button type="button" class="dbtn" id="dPrint">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 14h12v6H6z"/></svg>Imprimir</button>' +
+          (r.source_url
+            ? '<a class="dbtn" id="dVideo" href="' + esc(r.source_url) + '" target="_blank" rel="noopener">' +
+              '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>Vídeo</a>'
+            : "") +
+          "</div></div>";
+
+        var ov = $("#detailOverlay");
+        var prevScroll = ov.scrollTop;
+        ov.innerHTML = html;
+        ov.classList.add("on");
+        ov.scrollTop = keepScroll ? prevScroll : 0;
+        document.body.style.overflow = "hidden";
+
+        $("#dBack").addEventListener("click", closeDetail);
+        $("#dPrint").addEventListener("click", function () { printRecipe(r); });
+        $("#dCook").addEventListener("click", function () { openCook(r); });
+        var shopBtn = $("#dShop");
+        if (shopBtn) shopBtn.addEventListener("click", function () {
+          var lbl = $("#dShopLbl");
+          if (state.shop[id]) { delete state.shop[id]; if (lbl) lbl.textContent = "Compras"; toast("Receita removida da lista de compras."); }
+          else { state.shop[id] = true; if (lbl) lbl.textContent = "Na lista ✓"; toast("Ingredientes adicionados à lista de compras."); }
+          renderShop();
+        });
+        Array.prototype.forEach.call(ov.querySelectorAll(".seg [data-tab]"), function (b) {
+          b.addEventListener("click", function () {
+            state.detailTab = b.getAttribute("data-tab");
+            Array.prototype.forEach.call(ov.querySelectorAll(".seg [data-tab]"), function (x) {
+              x.setAttribute("aria-selected", String(x === b));
+            });
+            Array.prototype.forEach.call(ov.querySelectorAll(".tabpanel"), function (p) {
+              p.hidden = p.getAttribute("data-panel") !== state.detailTab;
+            });
+          });
+        });
+        var minus = $("#dMinus"), plus = $("#dPlus");
+        if (minus) minus.addEventListener("click", function () { stepScale(id, -1); });
+        if (plus) plus.addEventListener("click", function () { stepScale(id, 1); });
+        var editBtn = $("#dEdit"), delBtn = $("#dDelete");
+        if (editBtn) editBtn.addEventListener("click", function () { closeDetail(); startEdit(r); });
+        if (delBtn) delBtn.addEventListener("click", function () { confirmDelete(r, this); });
+        Array.prototype.forEach.call(ov.querySelectorAll("[data-check]"), function (cb) {
+          cb.addEventListener("change", function () {
+            var key = cb.getAttribute("data-check");
+            if (cb.checked) state.checked[key] = true; else delete state.checked[key];
+            var span = cb.parentNode.querySelector("span");
+            if (span) span.classList.toggle("done", cb.checked);
+          });
+        });
+      }
+      var SCALE_STEPS = [0.5, 1, 1.5, 2, 3, 4];
+      function stepScale(id, dir) {
+        var cur = SCALE_STEPS.indexOf(scaleOf(id));
+        if (cur === -1) cur = 1;
+        var next = Math.min(SCALE_STEPS.length - 1, Math.max(0, cur + dir));
+        state.scales[id] = SCALE_STEPS[next];
+        openDetail(id, true);
+      }
+      function closeDetail() {
+        $("#detailOverlay").classList.remove("on");
+        document.body.style.overflow = "";
+        state.current = null;
+      }
+      function confirmDelete(r, btn) {
+        if (btn.getAttribute("data-confirm") === "1") {
+          btn.disabled = true;
+          sb.from("recipes").delete().eq("id", r.id).then(function (res) {
+            if (res.error) { toast(friendlyError(res.error)); btn.disabled = false; btn.removeAttribute("data-confirm"); btn.textContent = "Excluir"; return; }
+            delete state.shop[r.id];
+            closeDetail();
+            toast("Receita excluída.");
+            loadRecipes();
+          });
+        } else {
+          btn.setAttribute("data-confirm", "1");
+          btn.textContent = "Tem certeza? Toque de novo para excluir";
+          setTimeout(function () {
+            if (btn.isConnected) { btn.removeAttribute("data-confirm"); btn.textContent = "Excluir"; }
+          }, 4000);
+        }
+      }
+
+      /* ============ MODO DE COZINHAR ============ */
+      function openCook(r) {
+        if (!r.steps.length) { toast("Esta receita ainda não tem passos cadastrados."); return; }
+        state.cookSteps = r.steps;
+        state.cookIdx = 0;
+        state.cookRecipe = r;
+        renderCook();
+        $("#cookOverlay").classList.add("on");
+        if (navigator.wakeLock && navigator.wakeLock.request) {
+          navigator.wakeLock.request("screen").then(function (wl) { state.wakeLock = wl; }).catch(function () {});
+        }
+      }
+      function renderCook() {
+        var r = state.cookRecipe, i = state.cookIdx, total = state.cookSteps.length;
+        var st = state.cookSteps[i];
+        var pct = total ? Math.round(((i + 1) / total) * 100) : 0;
+        $("#cookOverlay").innerHTML =
+          '<div class="cook-head"><span class="t">' + esc(r.title) + '</span>' +
+          '<button type="button" class="btn" id="cClose">Sair</button></div>' +
+          '<div class="cook-body">' +
+            (st.group ? '<div class="cook-group">' + esc(st.group) + "</div>" : "") +
+            '<p class="cook-step">' + esc(st.text) + "</p>" +
+            '<p class="cook-progress">Passo ' + (i + 1) + " de " + total + "</p>" +
+            '<div class="cook-bar"><i style="width:' + pct + '%"></i></div>' +
+          "</div>" +
+          '<div class="cook-nav">' +
+            '<button type="button" class="btn" id="cPrev"' + (i === 0 ? " disabled" : "") + ">← Anterior</button>" +
+            '<button type="button" class="btn primary" id="cNext">' + (i === total - 1 ? "Concluir ✓" : "Próximo passo →") + "</button>" +
+          "</div>";
+        $("#cClose").addEventListener("click", closeCook);
+        $("#cPrev").addEventListener("click", function () { if (state.cookIdx > 0) { state.cookIdx--; renderCook(); } });
+        $("#cNext").addEventListener("click", function () {
+          if (state.cookIdx < state.cookSteps.length - 1) { state.cookIdx++; renderCook(); }
+          else { closeCook(); toast("Receita concluída. Bom apetite!"); }
+        });
+      }
+      function closeCook() {
+        $("#cookOverlay").classList.remove("on");
+        if (state.wakeLock) { try { state.wakeLock.release(); } catch (e) {} state.wakeLock = null; }
+      }
+
+      /* ============ LISTA DE COMPRAS ============ */
+      function renderShop() {
+        var ids = Object.keys(state.shop).filter(function (id) { return byId(id); });
+        var sec = $("#shopSection");
+        if (!ids.length) { sec.classList.remove("on"); $("#shopCard").innerHTML = ""; renderBottomBar(); return; }
+        sec.classList.add("on");
+        var html = "";
+        ids.forEach(function (id) {
+          var r = byId(id), scale = scaleOf(id);
+          html += "<h3>" + esc(r.title) + (scale !== 1 ? " (" + scaleLabel(id) + ")" : "") + "</h3>";
+          r.groups.forEach(function (g) {
+            if (r.groups.length > 1) html += '<p class="group-name" style="margin:8px 0 2px">' + esc(g.name) + "</p>";
+            html += "<ul>";
+            g.items.forEach(function (it) { html += "<li>" + esc(ingLine(it, scale)) + "</li>"; });
+            html += "</ul>";
+          });
+        });
+        $("#shopCard").innerHTML = html;
+        renderBottomBar();
+      }
+      function shopText() {
+        var lines = ["LISTA DE COMPRAS", ""];
+        Object.keys(state.shop).forEach(function (id) {
+          var r = byId(id); if (!r) return;
+          var scale = scaleOf(id);
+          lines.push("• " + r.title + (scale !== 1 ? " (" + scaleLabel(id) + ")" : ""));
+          r.groups.forEach(function (g) {
+            g.items.forEach(function (it) { lines.push("  - " + ingLine(it, scale)); });
+          });
+          lines.push("");
+        });
+        return lines.join("\n").trim();
+      }
+      $("#copyShopBtn").addEventListener("click", function () { copyText(shopText(), "Lista de compras copiada!"); });
+      $("#clearShopBtn").addEventListener("click", function () {
+        state.shop = {};
+        renderShop();
+        toast("Lista de compras limpa.");
+      });
+
+      /* ============ IMPRIMIR ============ */
+      function printRecipe(r) {
+        var scale = scaleOf(r.id);
+        var html = "<h1>" + esc(r.title) + "</h1>";
+        html += "<p>Rendimento: " + esc(r.servings || "—") + " · Tempo: " + esc(timeText(r) || "—") + (r.channel ? " · Fonte: vídeo de " + esc(r.channel) : "") + "</p>";
+        if (r.groups.length) {
+          html += "<h2>Ingredientes" + (scale !== 1 ? " (" + scaleLabel(r.id) + ")" : "") + "</h2>";
+          r.groups.forEach(function (g) {
+            if (r.groups.length > 1) html += "<h3>" + esc(g.name) + "</h3>";
+            html += "<ul>";
+            g.items.forEach(function (it) { html += "<li>" + esc(ingLine(it, scale)) + "</li>"; });
+            html += "</ul>";
+          });
+        }
+        if (r.steps.length) {
+          html += "<h2>Modo de preparo</h2><ol>";
+          r.steps.forEach(function (s) { html += "<li>" + (s.group ? "<strong>" + esc(s.group) + ":</strong> " : "") + esc(s.text) + "</li>"; });
+          html += "</ol>";
+        }
+        if (r.tips && r.tips.length) {
+          html += "<h2>Dicas e notas</h2><ul>";
+          r.tips.forEach(function (t) { html += "<li>" + esc(t) + "</li>"; });
+          html += "</ul>";
+        }
+        if (r.uncertainties && r.uncertainties.length) {
+          html += "<h2>O que o vídeo não informa</h2><ul>";
+          r.uncertainties.forEach(function (t) { html += "<li>" + esc(t) + "</li>"; });
+          html += "</ul>";
+        }
+        if (r.adaptation) {
+          html += "<h2>Adaptação sugerida</h2><p>" + esc(r.adaptation) + "</p>";
+        }
+        var ov = $("#printOverlay");
+        ov.innerHTML =
+          '<div class="print-topbar"><button type="button" class="btn" id="pClose">← Voltar</button>' +
+          '<span class="hint">Versão limpa da receita. Para imprimir ou salvar em PDF, abra esta página no navegador e use Ctrl+P (no celular: Compartilhar → Imprimir).</span></div>' +
+          '<div class="print-content">' + html + "</div>";
+        ov.classList.add("on");
+        ov.scrollTop = 0;
+        $("#pClose").addEventListener("click", function () { ov.classList.remove("on"); });
+      }
+
+      /* ============ CONVERSÃO PARA O BANCO ============ */
+      function toRow(r, email) {
+        return {
+          id: r.id,
+          title: r.title,
+          source_url: r.source_url || null,
+          source_title: r.source_title || null,
+          channel: r.channel || null,
+          duration: r.duration || null,
+          servings: r.servings || null,
+          prep_time: r.prep_time || null,
+          cook_time: r.cook_time || null,
+          total_time: r.total_time || null,
+          tags: r.tags || [],
+          status: r.status || "quero-fazer",
+          favorite: Boolean(r.favorite),
+          ingredients: (r.groups || []).map(function (g) {
+            return {
+              name: g.name,
+              items: g.items.map(function (it) {
+                return { qty: it.q, qty2: it.q2 || null, unit: it.u || "", name: it.n, note: it.note || "" };
+              })
+            };
+          }),
+          steps: (r.steps || []).map(function (s) { return { group: s.group || "", text: s.text }; }),
+          tips: r.tips || [],
+          uncertainties: r.uncertainties || [],
+          adaptation: r.adaptation || null,
+          cover_url: r.cover_url || null,
+          created_by: r.created_by || email || null,
+          updated_at: new Date().toISOString()
+        };
+      }
+
+      /* ============ IMPORTAR RECEITAS INICIAIS ============ */
+      /* Receitas do SEED cujo id ainda não existe no banco. */
+      function missingSeed() {
+        if (!CONFIGURED || state.usingSeed) return [];
+        var have = {};
+        state.recipes.forEach(function (r) { have[r.id] = true; });
+        return seedNormalized().filter(function (r) { return !have[r.id]; });
+      }
+      /* Aviso com botão para importar as receitas iniciais que faltam no
+         banco — aparece com o usuário logado mesmo quando a tabela já tem
+         receitas (o estado vazio tem o seu próprio botão). */
+      function renderImportNotice() {
+        var slot = $("#importSlot");
+        if (!slot) return;
+        var missing = (state.user && !state.loadError) ? missingSeed() : [];
+        if (!missing.length || state.recipes.length === 0) { slot.innerHTML = ""; return; }
+        var names = missing.map(function (r) { return r.title; }).join(", ");
+        slot.innerHTML = '<div class="banner" role="status"><strong>' +
+          (missing.length === 1 ? "Receita nova para importar" : missing.length + " receitas novas para importar") +
+          "</strong>" + "Ainda falta no banco: " + esc(names) + "." +
+          '<div style="margin-top:10px"><button type="button" class="btn small primary" id="importMissingBtn">Importar ' +
+          (missing.length === 1 ? "a receita que falta" : "as " + missing.length + " que faltam") + "</button></div></div>";
+        $("#importMissingBtn").addEventListener("click", function () { confirmImport(this); });
+      }
+      function confirmImport(btn) {
+        var missing = missingSeed();
+        if (!missing.length) { toast("Todas as receitas iniciais já estão no Supabase."); return; }
+        if (btn.getAttribute("data-confirm") === "1") {
+          btn.disabled = true;
+          btn.textContent = "Importando…";
+          var rows = missing.map(function (r) { return toRow(r, state.user.email); });
+          sb.from("recipes").insert(rows).then(function (res) {
+            if (res.error) {
+              showBanner("error", "A importação falhou", esc(friendlyError(res.error)) +
+                '<br><br><button type="button" class="btn" onclick="location.reload()">Recarregar a página</button>');
+              return;
+            }
+            toast(missing.length === 1 ? "1 receita importada para o Supabase!" : missing.length + " receitas importadas para o Supabase!");
+            loadRecipes();
+          });
+        } else {
+          var original = btn.textContent;
+          btn.setAttribute("data-confirm", "1");
+          btn.textContent = "Confirmar importação de " + missing.length + (missing.length === 1 ? " receita" : " receitas");
+          setTimeout(function () {
+            if (btn.isConnected && !btn.disabled) { btn.removeAttribute("data-confirm"); btn.textContent = original; }
+          }, 5000);
+        }
+      }
+
+      /* ============ EDITOR (adicionar / editar) ============ */
+      var editorSig = null;
+      function renderEditor() {
+        var lead = $("#editorLead"), slot = $("#editorSlot");
+        var sig = CONFIGURED + "|" + (state.user ? state.user.email : "") + "|" + (state.usingSeed ? "seed" : "db") + "|" + (state.editingId || "");
+        var showEditor = CONFIGURED && Boolean(state.user) && !state.usingSeed;
+        $("#editorSection").style.display = showEditor ? "" : "none";
+        if (!showEditor) { editorSig = sig; slot.innerHTML = ""; return; }
+        if (sig === editorSig && slot.innerHTML) return;
+        editorSig = sig;
+        $("#editorTitle").textContent = state.editingId ? "Editar receita" : "Adicionar receita";
+        lead.textContent = state.editingId
+          ? "Altere o que precisar e toque em “Salvar alterações”."
+          : "Cole o link de um vídeo para guardar como “pendente de análise”, ou preencha a receita completa.";
+        buildEditorForm(slot);
+      }
+
+      function buildEditorForm(slot) {
+        slot.innerHTML =
+          '<div class="form-card">' +
+          '<div class="form-error" id="formError"></div>' +
+          '<div class="mode-tabs" role="group" aria-label="Tipo de cadastro">' +
+            '<button type="button" id="tabLink" aria-pressed="true">Adicionar por link de vídeo</button>' +
+            '<button type="button" id="tabFull" aria-pressed="false">Receita completa</button>' +
+          "</div>" +
+
+          '<div id="quickFields">' +
+            '<div class="field"><label for="qUrl">Link do vídeo</label>' +
+            '<input id="qUrl" type="url" inputmode="url" placeholder="https://youtube.com/shorts/…" /></div>' +
+            '<div class="field"><label for="qNote">O que é essa receita? <span class="hint">(opcional — vira o título provisório)</span></label>' +
+            '<input id="qNote" type="text" placeholder="Ex.: bolo de cenoura da vó" /></div>' +
+            '<button type="button" class="btn primary" id="quickSave" style="width:100%">Salvar como pendente de análise</button>' +
+            '<p class="hint" style="color:var(--muted);font-size:.92rem;margin:12px 0 0">A receita entra na lista com o link guardado. Depois, qualquer um dos dois abre e toca em “Editar” para completar ingredientes e passos.</p>' +
+          "</div>" +
+
+          '<form id="fullForm" hidden novalidate>' +
+            '<details class="acc" open><summary>Informações básicas</summary>' +
+            '<div class="field"><label for="fTitle">Título da receita *</label>' +
+            '<input id="fTitle" type="text" placeholder="Ex.: Bolo de cenoura com cobertura" /></div>' +
+            '<div class="two">' +
+              '<div class="field"><label for="fSourceUrl">Link / fonte <span class="hint">(vídeo ou página)</span></label>' +
+              '<input id="fSourceUrl" type="url" inputmode="url" placeholder="https://…" /></div>' +
+              '<div class="field"><label for="fChannel">Canal / autor</label>' +
+              '<input id="fChannel" type="text" placeholder="Ex.: Simplifique com Dani Brito" /></div>' +
+            "</div>" +
+            '<div class="two">' +
+              '<div class="field"><label for="fSourceTitle">Título do vídeo <span class="hint">(opcional)</span></label>' +
+              '<input id="fSourceTitle" type="text" /></div>' +
+              '<div class="field"><label for="fDuration">Duração do vídeo <span class="hint">(opcional)</span></label>' +
+              '<input id="fDuration" type="text" placeholder="Ex.: 1:36" /></div>' +
+            "</div>" +
+            '<div class="two">' +
+              '<div class="field"><label for="fServings">Rendimento</label>' +
+              '<input id="fServings" type="text" placeholder="Ex.: 8 porções" /></div>' +
+              '<div class="field"><label for="fCover">Capa por URL <span class="hint">(opcional — vazio usa a miniatura do YouTube)</span></label>' +
+              '<input id="fCover" type="url" inputmode="url" placeholder="https://…jpg" /></div>' +
+            "</div>" +
+            '<div class="three">' +
+              '<div class="field"><label for="fPrep">Tempo de preparo</label>' +
+              '<input id="fPrep" type="text" placeholder="Ex.: 20 min" /></div>' +
+              '<div class="field"><label for="fCook">Tempo de cozimento</label>' +
+              '<input id="fCook" type="text" placeholder="Ex.: 40 min a 180 °C" /></div>' +
+              '<div class="field"><label for="fTotal">Tempo total</label>' +
+              '<input id="fTotal" type="text" placeholder="Ex.: 1 h" /></div>' +
+            "</div>" +
+            '<div class="two">' +
+              '<div class="field"><label for="fTags">Tags <span class="hint">(separadas por vírgula)</span></label>' +
+              '<input id="fTags" type="text" placeholder="Ex.: Doces, Festa" /></div>' +
+              '<div class="field"><label for="fStatus">Status</label>' +
+              '<select id="fStatus">' +
+                '<option value="quero-fazer">Quero fazer</option>' +
+                '<option value="ja-fiz">Já fiz</option>' +
+                '<option value="pendente">Pendente de análise</option>' +
+              "</select></div>" +
+            "</div>" +
+            '<label class="checkline"><input type="checkbox" id="fFavorite" /> Marcar como favorita ★</label>' +
+            "</details>" +
+
+            '<details class="acc"' + (state.editingId ? " open" : "") + '><summary>Ingredientes</summary>' +
+              '<div id="ingSections"></div>' +
+              '<button type="button" class="btn small" id="addSectionBtn">+ Adicionar seção</button>' +
+            "</details>" +
+
+            '<details class="acc"' + (state.editingId ? " open" : "") + '><summary>Passos do preparo</summary>' +
+              '<div id="stepList"></div>' +
+              '<button type="button" class="btn small" id="addStepBtn">+ Adicionar passo</button>' +
+            "</details>" +
+
+            '<details class="acc"' + (state.editingId ? " open" : "") + '><summary>Dicas e extras</summary>' +
+            '<div class="field"><label for="fTips">Dicas e notas <span class="hint">(uma por linha)</span></label>' +
+            '<textarea id="fTips" placeholder="Ex.: coar a massa deixa o pudim liso"></textarea></div>' +
+            '<div class="field"><label for="fUncert">O que o vídeo não informa / incertezas <span class="hint">(uma por linha)</span></label>' +
+            '<textarea id="fUncert" placeholder="Ex.: o vídeo não informa a temperatura do forno"></textarea></div>' +
+            '<div class="field"><label for="fAdapt">Adaptação sugerida <span class="hint">(opcional — fica separada da receita original)</span></label>' +
+            '<textarea id="fAdapt" placeholder="Ex.: sem panela de pudim, assar em banho-maria a 180 °C conferindo a partir de 45 min"></textarea></div>' +
+            "</details>" +
+
+            '<div class="row-actions" style="margin-top:4px">' +
+              '<button class="btn primary" type="submit" id="fullSaveBtn" style="flex:1">' + (state.editingId ? "Salvar alterações" : "Salvar receita") + "</button>" +
+              (state.editingId ? '<button class="btn" type="button" id="cancelEditBtn">Cancelar edição</button>' : "") +
+            "</div>" +
+          "</form>" +
+          "</div>";
+
+        var tabLink = $("#tabLink"), tabFull = $("#tabFull");
+        function setTab(full) {
+          tabLink.setAttribute("aria-pressed", String(!full));
+          tabFull.setAttribute("aria-pressed", String(full));
+          $("#quickFields").hidden = full;
+          $("#fullForm").hidden = !full;
+        }
+        tabLink.addEventListener("click", function () { setTab(false); });
+        tabFull.addEventListener("click", function () { setTab(true); });
+        if (state.editingId) setTab(true);
+
+        $("#quickSave").addEventListener("click", saveQuick);
+        $("#addSectionBtn").addEventListener("click", function () { addIngSection({ name: "", items: [{}] }); });
+        $("#addStepBtn").addEventListener("click", function () { addStepRow({ group: "", text: "" }); });
+        $("#fullForm").addEventListener("submit", saveFull);
+        var cancel = $("#cancelEditBtn");
+        if (cancel) cancel.addEventListener("click", function () {
+          state.editingId = null; editorSig = null; renderEditor();
+          toast("Edição cancelada.");
+        });
+
+        if (!$("#ingSections").children.length) addIngSection({ name: "Ingredientes", items: [{}] });
+        if (!$("#stepList").children.length) addStepRow({ group: "", text: "" });
+      }
+
+      function formError(msg) {
+        var box = $("#formError");
+        if (!box) return;
+        if (!msg) { box.classList.remove("on"); box.textContent = ""; return; }
+        box.textContent = msg;
+        box.classList.add("on");
+        box.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      /* ----- editor de ingredientes ----- */
+      function addIngSection(data) {
+        var wrap = $("#ingSections");
+        var sec = document.createElement("div");
+        sec.className = "ing-section";
+        sec.innerHTML =
+          '<div class="sec-head"><input type="text" class="sec-name" placeholder="Nome da seção (ex.: Massa, Recheio, Molho)" value="' + esc(data.name || "") + '" />' +
+          '<button type="button" class="icon-btn sec-del" aria-label="Remover seção">✕</button></div>' +
+          '<div class="ing-rows"></div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">' +
+            '<button type="button" class="btn small ing-add">+ Ingrediente</button>' +
+            '<button type="button" class="btn small ing-paste-toggle">Colar lista</button>' +
+          "</div>" +
+          '<div class="ing-paste" hidden style="margin-top:8px">' +
+            '<textarea class="paste-text" placeholder="Cole um ingrediente por linha, ex.:&#10;2 xícaras de farinha de trigo&#10;400 g de carne moída&#10;Sal a gosto" style="width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;min-height:84px"></textarea>' +
+            '<button type="button" class="btn small ing-paste-go" style="margin-top:6px">Separar linhas em ingredientes</button>' +
+          "</div>";
+        wrap.appendChild(sec);
+        (data.items && data.items.length ? data.items : [{}]).forEach(function (it) { addIngRow(sec, it); });
+        sec.querySelector(".sec-del").addEventListener("click", function () { sec.remove(); });
+        sec.querySelector(".ing-add").addEventListener("click", function () { addIngRow(sec, {}); });
+        var pasteBox = sec.querySelector(".ing-paste");
+        sec.querySelector(".ing-paste-toggle").addEventListener("click", function () { pasteBox.hidden = !pasteBox.hidden; });
+        sec.querySelector(".ing-paste-go").addEventListener("click", function () {
+          var lines = sec.querySelector(".paste-text").value.split("\n");
+          var added = 0;
+          lines.forEach(function (l) {
+            var parsed = parseIngredientLine(l);
+            if (parsed) { addIngRow(sec, parsed); added++; }
+          });
+          if (added) { pasteBox.hidden = true; sec.querySelector(".paste-text").value = ""; toast(added + (added === 1 ? " ingrediente adicionado." : " ingredientes adicionados.")); }
+          else toast("Nenhuma linha aproveitada — cole um ingrediente por linha.");
+        });
+        return sec;
+      }
+      function addIngRow(sec, it) {
+        var rows = sec.querySelector(".ing-rows");
+        var row = document.createElement("div");
+        row.className = "ing-row";
+        row.innerHTML =
+          '<input type="text" inputmode="decimal" class="i-qty" placeholder="Qtd." value="' + (it.q != null ? String(it.q).replace(".", ",") : "") + '" />' +
+          '<span class="r2">' +
+            '<input type="text" class="i-unit" placeholder="Unidade (g, xícara…)" value="' + esc(it.u || "") + '" />' +
+            '<input type="text" class="i-name" placeholder="Ingrediente" value="' + esc(it.n || "") + '" />' +
+            '<input type="text" class="i-note" placeholder="Obs. (opcional)" value="' + esc(it.note || "") + '" />' +
+            '<button type="button" class="icon-btn i-del" aria-label="Remover ingrediente">✕</button>' +
+          "</span>";
+        rows.appendChild(row);
+        row.querySelector(".i-del").addEventListener("click", function () { row.remove(); });
+        return row;
+      }
+      var UNIT_RE = /^(colher(?:es)?(?:\s+de\s+(?:sopa|chá|café))?|xícaras?|gramas?|quilos?|kg|ml|litros?|latas?|caixinhas?|caixas?|pacotes?|barras?|dentes?|fatias?|scoops?|unidades?|pitadas?|copos?|folhas?)\b/i;
+      function parseIngredientLine(line) {
+        var s = String(line || "").trim().replace(/^[-•*]\s*/, "");
+        if (!s) return null;
+        var note = "";
+        var pm = s.match(/\(([^)]*)\)\s*$/);
+        if (pm) { note = pm[1].trim(); s = s.slice(0, pm.index).trim(); }
+        var qty = null, qty2 = null, unit = "", name = s;
+        var m = s.match(/^(\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?)(?:\s*[-–]\s*(\d+(?:[.,]\d+)?))?\s+(.*)$/);
+        if (m) {
+          qty = parseQtyToken(m[1]);
+          if (m[2]) qty2 = parseQtyToken(m[2]);
+          var rest = m[3];
+          var um = rest.match(UNIT_RE);
+          if (um) {
+            unit = um[0];
+            name = rest.slice(um[0].length).replace(/^\s*(?:de|do|da)\s+/i, "").trim();
+          } else { name = rest; }
+        }
+        if (!name) return null;
+        return { q: qty, q2: qty2, u: unit, n: name, note: note };
+      }
+      function parseQtyToken(tok) {
+        tok = String(tok).trim();
+        if (tok.indexOf("/") !== -1) {
+          var parts = tok.split("/");
+          var a = parseFloat(parts[0].replace(",", ".")), b = parseFloat(parts[1].replace(",", "."));
+          return (isNaN(a) || isNaN(b) || b === 0) ? null : Math.round((a / b) * 1000) / 1000;
+        }
+        var n = parseFloat(tok.replace(",", "."));
+        return isNaN(n) ? null : n;
+      }
+
+      /* ----- editor de passos ----- */
+      function addStepRow(data) {
+        var list = $("#stepList");
+        var row = document.createElement("div");
+        row.className = "step-row";
+        row.innerHTML =
+          '<span class="num"></span>' +
+          '<span><input type="text" class="s-group" placeholder="Etapa/grupo (opcional — ex.: Molho)" value="' + esc(data.group || "") + '" style="width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;min-height:2.25rem;margin-bottom:6px" />' +
+          '<textarea class="s-text" placeholder="Descreva o passo…">' + esc(data.text || "") + "</textarea></span>" +
+          '<span class="moves">' +
+            '<button type="button" class="s-up" aria-label="Mover passo para cima">↑</button>' +
+            '<button type="button" class="s-down" aria-label="Mover passo para baixo">↓</button>' +
+            '<button type="button" class="s-del" aria-label="Remover passo">✕</button>' +
+          "</span>";
+        list.appendChild(row);
+        function renumber() {
+          Array.prototype.forEach.call(list.querySelectorAll(".step-row .num"), function (n, i) { n.textContent = i + 1; });
+        }
+        row.querySelector(".s-del").addEventListener("click", function () { row.remove(); renumber(); });
+        row.querySelector(".s-up").addEventListener("click", function () {
+          var prev = row.previousElementSibling;
+          if (prev) { list.insertBefore(row, prev); renumber(); }
+        });
+        row.querySelector(".s-down").addEventListener("click", function () {
+          var next = row.nextElementSibling;
+          if (next) { list.insertBefore(next, row); renumber(); }
+        });
+        renumber();
+        return row;
+      }
+
+      /* ----- salvar ----- */
+      function saveQuick() {
+        var url = $("#qUrl").value.trim();
+        var note = $("#qNote").value.trim();
+        if (!url) { formError("Cole o link do vídeo para salvar a receita pendente."); return; }
+        formError("");
+        var btn = $("#quickSave");
+        btn.disabled = true; btn.textContent = "Salvando…";
+        var row = toRow({
+          id: newId(),
+          title: note || "Receita pendente de análise",
+          source_url: url, source_title: "", channel: "", duration: "",
+          servings: "", prep_time: "", cook_time: "", total_time: "",
+          tags: [], status: "pendente", favorite: false,
+          groups: [], steps: [], tips: [], uncertainties: [], adaptation: "", cover_url: ""
+        }, state.user.email);
+        sb.from("recipes").insert(row).then(function (res) {
+          btn.disabled = false; btn.textContent = "Salvar como pendente de análise";
+          if (res.error) { formError(friendlyError(res.error)); return; }
+          toast("Receita salva como pendente de análise!");
+          $("#qUrl").value = ""; $("#qNote").value = "";
+          loadRecipes();
+        });
+      }
+      function linesOf(textarea) {
+        return textarea.value.split("\n").map(function (s) { return s.trim(); }).filter(Boolean);
+      }
+      function saveFull(e) {
+        e.preventDefault();
+        var title = $("#fTitle").value.trim();
+        if (!title) { formError("Dê um título à receita para salvar."); $("#fTitle").focus(); return; }
+        var groups = [];
+        Array.prototype.forEach.call(document.querySelectorAll("#ingSections .ing-section"), function (sec) {
+          var items = [];
+          Array.prototype.forEach.call(sec.querySelectorAll(".ing-row"), function (row) {
+            var name = row.querySelector(".i-name").value.trim();
+            if (!name) return;
+            items.push({
+              q: parseQtyToken(row.querySelector(".i-qty").value) ,
+              q2: null,
+              u: row.querySelector(".i-unit").value.trim(),
+              n: name,
+              note: row.querySelector(".i-note").value.trim()
+            });
+          });
+          var secName = sec.querySelector(".sec-name").value.trim();
+          if (items.length) groups.push({ name: secName || "Ingredientes", items: items });
+        });
+        var steps = [];
+        Array.prototype.forEach.call(document.querySelectorAll("#stepList .step-row"), function (row) {
+          var text = row.querySelector(".s-text").value.trim();
+          if (text) steps.push({ group: row.querySelector(".s-group").value.trim(), text: text });
+        });
+        var tags = $("#fTags").value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+        var wasEditing = state.editingId;
+        var recipe = {
+          id: wasEditing || newId(),
+          title: title,
+          source_url: $("#fSourceUrl").value.trim(),
+          source_title: $("#fSourceTitle").value.trim(),
+          channel: $("#fChannel").value.trim(),
+          duration: $("#fDuration").value.trim(),
+          servings: $("#fServings").value.trim(),
+          prep_time: $("#fPrep").value.trim(),
+          cook_time: $("#fCook").value.trim(),
+          total_time: $("#fTotal").value.trim(),
+          tags: tags,
+          status: $("#fStatus").value,
+          favorite: $("#fFavorite").checked,
+          groups: groups, steps: steps,
+          tips: linesOf($("#fTips")),
+          uncertainties: linesOf($("#fUncert")),
+          adaptation: $("#fAdapt").value.trim(),
+          cover_url: $("#fCover").value.trim(),
+          created_by: wasEditing && byId(wasEditing) ? byId(wasEditing).created_by : state.user.email
+        };
+        formError("");
+        var btn = $("#fullSaveBtn");
+        btn.disabled = true; btn.textContent = "Salvando…";
+        var row = toRow(recipe, state.user.email);
+        var op = wasEditing
+          ? sb.from("recipes").update(row).eq("id", wasEditing)
+          : sb.from("recipes").insert(row);
+        op.then(function (res) {
+          btn.disabled = false;
+          btn.textContent = wasEditing ? "Salvar alterações" : "Salvar receita";
+          if (res.error) { formError(friendlyError(res.error)); return; }
+          toast(wasEditing ? "Receita atualizada e salva no Supabase!" : "Receita salva no Supabase!");
+          state.editingId = null;
+          editorSig = null;
+          loadRecipes();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+      function startEdit(r) {
+        state.editingId = r.id;
+        editorSig = null;
+        renderEditor();
+        $("#fTitle").value = r.title || "";
+        $("#fSourceUrl").value = r.source_url || "";
+        $("#fChannel").value = r.channel || "";
+        $("#fSourceTitle").value = r.source_title || "";
+        $("#fDuration").value = r.duration || "";
+        $("#fServings").value = r.servings || "";
+        $("#fCover").value = r.cover_url || "";
+        $("#fPrep").value = r.prep_time || "";
+        $("#fCook").value = r.cook_time || "";
+        $("#fTotal").value = r.total_time || "";
+        $("#fTags").value = (r.tags || []).join(", ");
+        $("#fStatus").value = r.status;
+        $("#fFavorite").checked = Boolean(r.favorite);
+        $("#fTips").value = (r.tips || []).join("\n");
+        $("#fUncert").value = (r.uncertainties || []).join("\n");
+        $("#fAdapt").value = r.adaptation || "";
+        var secWrap = $("#ingSections");
+        secWrap.innerHTML = "";
+        if (r.groups.length) r.groups.forEach(function (g) { addIngSection(g); });
+        else addIngSection({ name: "Ingredientes", items: [{}] });
+        var stepWrap = $("#stepList");
+        stepWrap.innerHTML = "";
+        if (r.steps.length) r.steps.forEach(function (s) { addStepRow(s); });
+        else addStepRow({ group: "", text: "" });
+        $("#editorSection").scrollIntoView({ behavior: "smooth" });
+        toast("Editando: " + r.title);
+      }
+
+      /* ============ BARRA INFERIOR / AJUDA ============ */
+      function renderBottomBar() {
+        var add = $("#bbAdd");
+        if (add) add.hidden = !canEdit();
+        var badge = $("#bbShopBadge");
+        if (badge) {
+          var n = Object.keys(state.shop).filter(function (id) { return byId(id); }).length;
+          badge.hidden = !n;
+          badge.textContent = n;
+        }
+      }
+      $("#bbSearch").addEventListener("click", function () {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        setTimeout(function () { var i = $("#searchInput"); if (i) i.focus({ preventScroll: true }); }, 400);
+      });
+      $("#bbShop").addEventListener("click", function () {
+        if (!Object.keys(state.shop).length) { toast("Sua lista de compras está vazia — abra uma receita e toque em “Compras”."); return; }
+        $("#shopSection").scrollIntoView({ behavior: "smooth" });
+      });
+      $("#bbAdd").addEventListener("click", function () {
+        $("#editorSection").scrollIntoView({ behavior: "smooth" });
+      });
+      $("#helpBtn").addEventListener("click", function () { $("#helpOverlay").classList.add("on"); });
+      $("#helpClose").addEventListener("click", function () { $("#helpOverlay").classList.remove("on"); });
+      $("#helpOverlay").addEventListener("click", function (e) { if (e.target === this) this.classList.remove("on"); });
+
+      /* ============ INÍCIO ============ */
+      renderAccount();
+      initAuth();
+      loadRecipes();
+    </script>
+  </body>
+</html>
